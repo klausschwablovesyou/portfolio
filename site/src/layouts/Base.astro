@@ -58,7 +58,7 @@ const { t, full = true, title = t.meta.title } = Astro.props;
   </head>
   <body>
     <a class="skip-link" href="#main">{t.a11y.skipLink}</a>
-    {/* data-graph: the career timeline, drawn by the 3D stack graph (scripts/scene/graph.ts) */}
+    {/* data-graph: the career timeline, drawn by the 3D stack graph (scripts/scene/graph/stack-graph.ts) */}
     <canvas id="scene" aria-hidden="true" data-graph={JSON.stringify(t.timeline)}></canvas>
     <div class="page">
       {full && <Nav t={t} />}
@@ -70,8 +70,8 @@ const { t, full = true, title = t.meta.title } = Astro.props;
     <script>
       import '../scripts/motion';
       import '../scripts/nav';
-      import { start3d } from '../scripts/boot3d';
-      start3d();
+      import { SceneLoader } from '../scripts/scene-loader';
+      new SceneLoader().start();
     </script>
   </body>
 </html>
