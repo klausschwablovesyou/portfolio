@@ -80,15 +80,15 @@ frontmatter properties and its running text is the Markdown body. Roles and prod
 folders with one file per item (`experience/`, `work/`), ordered by the number in the file
 name; a product's years, link and tags are in its frontmatter. What is the same in every
 language is in `shared/`: the career timeline (stack chart and 3D graph) and the contact
-details. `site/src/content.config.ts` checks the frontmatter; `site/src/i18n/index.ts` reads
-the files for the templates and fails the build if a language misses a file or a product's
-years, link or tags differ between languages. To add a language, copy a content folder and
-translate it, add the code to `locales` in `site/src/i18n/index.ts`, and add it to
-`SUPPORTED_LOCALES` in `backend/src/config.ts`.
+details. `site/src/content.config.ts` checks the frontmatter against the fields in
+`site/src/content-schema/`; `site/src/i18n/` reads the files for the templates and fails the
+build if a language misses a file or a product's years, link or tags differ between languages.
+To add a language, copy a content folder and translate it, add the code to `locales` in
+`site/src/i18n/locale.ts`, and add it to `SUPPORTED_LOCALES` in `backend/src/locale/locale.ts`.
 
 ### Headers
 
-Every response gets cache and security headers (`backend/src/http/headers.ts`):
+Every response gets cache and security headers (`backend/src/http/response-headers.ts`):
 
 - `/_astro/*` is cached as immutable, HTML is `no-cache`, errors are `no-store`.
 - HTML responses carry a strict Content-Security-Policy. Inline scripts are allowed by their
@@ -103,12 +103,12 @@ Every response gets cache and security headers (`backend/src/http/headers.ts`):
 
 - **Background** (`cosmos/`): a nebula and star dust, an endless star field with parallax, a
   ringed planet, a turning satellite and occasional shooting stars. Behind the contact
-  section a mountain landscape at dusk is drawn over it (`terrain.ts`), baked into a texture once.
+  section a mountain landscape at dusk is drawn over it (`terrain/`), baked into a texture once.
 - **Anchored objects**, tied to elements of the page: the career drawn as a git graph in the hero
-  (`graph.ts`) and a steel throwing star (`shuriken.ts`).
-- **Post-processing** (`post.ts`): a soft bloom, a slight vignette and a little grain.
+  (`graph/`) and a steel throwing star (`shuriken/`).
+- **Post-processing** (`painting/`): a soft bloom, a slight vignette and a little grain.
 
-One sun (`sun.ts`) lights everything. The drawing buffer follows a pixel budget, so a large screen
+One sun (`scene-light.ts`) lights everything. The drawing buffer follows a pixel budget, so a large screen
 costs about what a laptop screen costs, and the quality steps down on its own when frames get
 slow. `?fx=0|1|2` pins a step (0 = no post-processing). With `prefers-reduced-motion` the scene
 renders a still frame. The page is fully readable without JavaScript or WebGL.
