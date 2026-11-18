@@ -1,11 +1,12 @@
 import { Controller, Get } from '@danet/core';
-
-const startedAt = Date.now();
+import { UptimeService } from './uptime.service.ts';
 
 @Controller('api')
 export class HealthController {
+  public constructor(private readonly uptime: UptimeService) {}
+
   @Get('health')
-  health() {
-    return { status: 'ok', uptime: Math.round((Date.now() - startedAt) / 1000) };
+  public health() {
+    return { status: 'ok', uptime: this.uptime.seconds() };
   }
 }

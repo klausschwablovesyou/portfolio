@@ -1,7 +1,9 @@
 import { assertEquals } from '@std/assert';
+import { AcceptLanguage } from '../src/locale/accept-language.ts';
+import { LocaleCookie } from '../src/locale/locale-cookie.ts';
 import { LocaleService } from '../src/locale/locale.service.ts';
 
-const svc = new LocaleService();
+const svc = new LocaleService(new LocaleCookie(), new AcceptLanguage());
 
 Deno.test('cookie wins over Accept-Language', () => {
   assertEquals(svc.negotiate('theme=dark; lang=hu', 'en-US,en;q=0.9'), 'hu');
