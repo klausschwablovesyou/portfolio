@@ -1,12 +1,12 @@
 ---
 import type { SiteContent } from '../i18n';
-import { contact } from '../i18n/shared';
 
 interface Props {
   t: SiteContent;
 }
 const { t } = Astro.props;
 const c = t.contact;
+const contact = t.contactDetails;
 ---
 
 <section id="contact" class="section dark contact" aria-labelledby="contact-title">
@@ -15,7 +15,7 @@ const c = t.contact;
       <p class="label rail" data-reveal>{c.kicker}</p>
       <div class="main">
         <h2 id="contact-title" class="contact-heading" data-reveal style="--i:1">{c.heading}</h2>
-        <p class="lead" data-reveal style="--i:2">{c.line}</p>
+        <p class="lead" data-reveal style="--i:2" set:html={c.line} />
       </div>
     </header>
 

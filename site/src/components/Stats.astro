@@ -1,6 +1,5 @@
 ---
 import type { SiteContent } from '../i18n';
-import { stats } from '../i18n/shared';
 
 interface Props {
   t: SiteContent;
@@ -13,10 +12,10 @@ const { t } = Astro.props;
     <h2 id="stats-title" class="sr-only">{t.stats.heading}</h2>
     <dl class="stats">
       {
-        stats.map((value, i) => (
+        t.stats.items.map(({ value, label }, i) => (
           <div class="stat" data-reveal style={`--i:${i}`}>
             <dt>
-              {t.stats.labels[i].split('\n').map((part, j) => (
+              {label.split('\n').map((part, j) => (
                 <>
                   {j > 0 && <br />}
                   {part}

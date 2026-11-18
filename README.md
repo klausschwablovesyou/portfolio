@@ -73,9 +73,17 @@ The backend exits at startup if `site/dist` has not been built.
 Without the backend (any static host), `site/src/pages/index.astro` does the same choice in the
 browser and shows plain language links when JavaScript is off.
 
-All text lives in `site/src/i18n/`: `en.ts` and `hu.ts` implement `SiteContent` from `types.ts`;
-values shared by both languages (contact details, years, stacks) are in `shared.ts`. To add a
-language, add a content file, register it in `site/src/i18n/index.ts`, and add its code to
+All content lives in Markdown files under `site/src/content/`; the `.astro` templates only lay
+it out, and TypeScript is left for code (the 3D scene, the scripts). One folder per language
+(`en/`, `hu/`): each section is one file, its short strings (headings, labels, dates) are
+frontmatter properties and its running text is the Markdown body. Roles and products are
+folders with one file per item (`experience/`, `work/`), ordered by the number in the file
+name; a product's years, link and tags are in its frontmatter. What is the same in every
+language is in `shared/`: the career timeline (stack chart and 3D graph) and the contact
+details. `site/src/content.config.ts` checks the frontmatter; `site/src/i18n/index.ts` reads
+the files for the templates and fails the build if a language misses a file or a product's
+years, link or tags differ between languages. To add a language, copy a content folder and
+translate it, add the code to `locales` in `site/src/i18n/index.ts`, and add it to
 `SUPPORTED_LOCALES` in `backend/src/config.ts`.
 
 ### Headers

@@ -1058,7 +1058,9 @@
 }
 
 .points b,
-.desc b {
+.points strong,
+.desc b,
+.desc strong {
   color: var(--fg);
 }
 
@@ -1196,7 +1198,8 @@
   color: var(--fg-muted);
 }
 
-.kit dd b {
+.kit dd b,
+.kit dd strong {
   font-weight: 450;
   color: var(--fg);
 }

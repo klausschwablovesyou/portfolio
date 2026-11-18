@@ -1,12 +1,13 @@
 ---
 import type { SiteContent } from '../i18n';
-import { axisYears, levelSpans, stacks, timeline } from '../i18n/shared';
 
 interface Props {
   t: SiteContent;
 }
 const { t } = Astro.props;
 const s = t.stacks;
+const timeline = t.timeline;
+const { axisYears, levelSpans, stacks } = timeline;
 const plotVars = `--t0:${timeline.start};--span:${timeline.end - timeline.start}`;
 ---
 
@@ -16,7 +17,7 @@ const plotVars = `--t0:${timeline.start};--span:${timeline.end - timeline.start}
       <p class="label rail" data-reveal>{s.kicker}</p>
       <div class="main">
         <h2 id="stacks-title" class="h2" data-reveal style="--i:1">{s.heading}</h2>
-        <p class="lead" data-reveal style="--i:2">{s.intro}</p>
+        <p class="lead" data-reveal style="--i:2" set:html={s.intro} />
       </div>
     </header>
 

@@ -18,7 +18,7 @@ const s = t.skills;
       {
         s.groups.map((g, i) => (
           <div class="kit-group grid" data-reveal style={`--i:${i}`}>
-            <dt class="rail label">{g.title}</dt>
+            <dt class="rail label" set:html={g.title} />
             <dd class="main" set:html={g.items} />
           </div>
         ))

@@ -1,12 +1,13 @@
 ---
 import type { SiteContent } from '../i18n';
-import { axisYears, stacks, timeline } from '../i18n/shared';
 
 interface Props {
   t: SiteContent;
 }
 const { t } = Astro.props;
 const [first, second] = t.hero.nameLines;
+const timeline = t.timeline;
+const { axisYears, stacks } = timeline;
 const span = timeline.end - timeline.start;
 // The name is set letter by letter, so the letters can come in one after the other:
 // c is the place of the letter in the whole name, k its distance from the middle of its line.

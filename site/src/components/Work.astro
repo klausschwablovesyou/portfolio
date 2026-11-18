@@ -1,6 +1,5 @@
 ---
 import type { SiteContent } from '../i18n';
-import { workMeta } from '../i18n/shared';
 
 interface Props {
   t: SiteContent;
@@ -15,7 +14,7 @@ const w = t.work;
       <p class="label rail" data-reveal>{w.kicker}</p>
       <div class="main">
         <h2 id="work-title" class="h2" data-reveal style="--i:1">{w.heading}</h2>
-        <p class="lead" data-reveal style="--i:2">{w.intro}</p>
+        <p class="lead" data-reveal style="--i:2" set:html={w.intro} />
       </div>
     </header>
 
@@ -23,14 +22,13 @@ const w = t.work;
     <ol class="works" role="list">
       {
         w.cards.map((card, i) => {
-          const meta = workMeta[i];
           return (
             <li class="work-row grid" data-reveal data-speed-desktop={i % 2 ? '-0.05' : undefined}>
-              <p class="work-years data">{meta.years}</p>
+              <p class="work-years data">{card.years}</p>
               <div class="work-title">
                 <h3 class="h3">
-                  {meta.url ? (
-                    <a class="work-link" href={meta.url} target="_blank" rel="noopener noreferrer">
+                  {card.url ? (
+                    <a class="work-link" href={card.url} target="_blank" rel="noopener noreferrer">
                       {card.name}
                       <svg class="icon work-ext" viewBox="0 0 16 16" aria-hidden="true">
                         <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" />
@@ -46,9 +44,9 @@ const w = t.work;
                 </p>
               </div>
               <div class="work-body">
-                <p class="work-sentence">{card.sentence}</p>
+                <p class="work-sentence" set:html={card.sentence} />
                 <ul class="tags" role="list">
-                  {meta.tags.map((tag) => (
+                  {card.tags.map((tag) => (
                     <li>{tag}</li>
                   ))}
                 </ul>

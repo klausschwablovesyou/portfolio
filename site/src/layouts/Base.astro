@@ -58,7 +58,8 @@ const { t, full = true, title = t.meta.title } = Astro.props;
   </head>
   <body>
     <a class="skip-link" href="#main">{t.a11y.skipLink}</a>
-    <canvas id="scene" aria-hidden="true"></canvas>
+    {/* data-graph: the career timeline, drawn by the 3D stack graph (scripts/scene/graph.ts) */}
+    <canvas id="scene" aria-hidden="true" data-graph={JSON.stringify(t.timeline)}></canvas>
     <div class="page">
       {full && <Nav t={t} />}
       <main id="main" tabindex="-1">

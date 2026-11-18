@@ -2,7 +2,7 @@
 // Fallback for hosting without the Danet backend (which answers "/" with a 302 itself).
 // Picks a language from the `lang` cookie or navigator.language; plain links work without JavaScript.
 import { defaultLocale, getContent, locales, localePath } from '../i18n';
-const t = getContent(defaultLocale);
+const t = await getContent(defaultLocale);
 ---
 
 <!doctype html>

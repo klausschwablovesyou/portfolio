@@ -39,7 +39,7 @@ const quoteMark = t.locale === 'hu' ? '”' : '“';
       </div>
 
       <div class="main">
-        <p class="lead" data-reveal>{a.paragraph}</p>
+        <p class="lead" data-reveal set:html={a.paragraph} />
 
         <blockquote class="quote" data-reveal>
           <span class="quote-mark" data-speed="-0.08" aria-hidden="true">{quoteMark}</span>

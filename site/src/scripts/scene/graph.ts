@@ -15,7 +15,7 @@ import {
   Vector3,
   type Curve,
 } from 'three';
-import { axisYears, roleStarts, stacks, timeline } from '../../i18n/shared';
+import type { Timeline } from '../../i18n';
 
 /**
  * The stack graph: the career drawn the way git draws history. One trunk runs from 2003 to
@@ -94,8 +94,6 @@ export interface StackGraph {
   yearLabels(): GraphLabel[];
   dispose(): void;
 }
-
-const toX = (year: number) => ((year - timeline.start) / (timeline.end - timeline.start) - 0.5) * LENGTH;
 
 /*
  * Lines. The tubes are built with radius 1, so `position - normal` is the centre line and the
@@ -213,7 +211,10 @@ const axisFragment = /* glsl */ `
   }
 `;
 
-export function createGraph(): StackGraph {
+/** `timeline`: src/content/shared/timeline.md, read from the canvas (data-graph in Base.astro) */
+export function createGraph(timeline: Timeline): StackGraph {
+  const { axisYears, roleStarts, stacks } = timeline;
+  const toX = (year: number) => ((year - timeline.start) / (timeline.end - timeline.start) - 0.5) * LENGTH;
   const group = new Group();
   const inner = new Group(); // turns and recedes; `group` is positioned and scaled by the anchor
   group.add(inner);

@@ -131,7 +131,7 @@ export function initScene(canvas: HTMLCanvasElement): void {
 
   // no lights: the graph is drawn in light of its own, the emblem mirrors its surroundings
 
-  const graph = createGraph();
+  const graph = createGraph(JSON.parse(canvas.dataset.graph ?? ''));
   scene.add(graph.group);
   const graphAnchor = document.querySelector('[data-anchor="tower"]');
   const stackLabels = Array.from(document.querySelectorAll<HTMLElement>('[data-tower-label]'));
