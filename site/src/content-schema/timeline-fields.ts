@@ -17,6 +17,8 @@ export const timelineFields = {
         current: z.boolean(),
         labelSide: z.enum(['before', 'after', 'inside']),
         segments: z.array(z.object({ name: text, ...yearSpan, years: text }).strict()).optional(),
+        /** years inside the span when the stack was not used: a break in its bar and its branch */
+        gaps: z.array(z.object(yearSpan).strict()).optional(),
       })
       .strict(),
   ),

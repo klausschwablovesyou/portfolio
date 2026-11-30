@@ -3,7 +3,7 @@ htmlLang: hu
 ogLocale: hu_HU
 meta:
   title: Németh Tibor — Full stack szoftverarchitekt
-  description: "Németh Tibor full stack szoftverarchitekt önéletrajza és portfóliója: 23 év webfejlesztés, nyolc stack, legutóbb architekt és csapatvezető a CareDx-nél."
+  description: "Németh Tibor full stack szoftverarchitekt önéletrajza és portfóliója: 23 év webfejlesztés, kilenc stack, legutóbb architekt és csapatvezető a CareDx-nél."
 a11y:
   skipLink: Ugrás a tartalomhoz
   mainNav: Szakaszok

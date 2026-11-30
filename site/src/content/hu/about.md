@@ -18,4 +18,4 @@ languages:
     level: Szakmai szint · napi használat
 ---
 
-Full stack senior fejlesztő és architekt vagyok Magyarországról, 2003 óta fejlesztek webre. Flash-sel és PHP-val kezdtem, majd a .NET-en át jutottam el a TypeScripthez, a Reacthez, az Angularhoz és a Java Springhez, mindvégig SQL-lel: nyolc stack 23 év alatt. Az elmúlt hat évben architektként és csapatvezetőként dolgoztam: rendszert terveztem, nemzetközi csapatot vezettem, code review-t végeztem és mentoráltam – miközben magam is folyamatosan kódoltam.
+Full stack senior fejlesztő és architekt vagyok Magyarországról, 2003 óta fejlesztek webre. Flash-sel és PHP-val kezdtem, majd a .NET-en át jutottam el a TypeScripthez, a Reacthez, az Angularhoz és a Java Springhez, mindvégig SQL-lel, mobilra pedig Ionic és Flutter: kilenc stack 23 év alatt. Az elmúlt hat évben architektként és csapatvezetőként dolgoztam: rendszert terveztem, nemzetközi csapatot vezettem, code review-t végeztem és mentoráltam – miközben magam is folyamatosan kódoltam.

@@ -22,11 +22,22 @@ levelSpans:
 # Newest first. `years` is the printed span. `labelSide` is the side of the label in the 2D
 # chart: before the bar (late starters), after it (2003 starters), or inside it (a bar that
 # spans the whole axis leaves no room on either side). `segments` are eras within the span,
-# marked inside the bar and as dots on the 3D branch. The order also sets the lane of each
-# branch in the 3D graph (LANES in src/scripts/scene/graph.ts).
+# marked inside the bar and as dots on the 3D branch. `gaps` are years inside the span when the
+# stack was not used: a break in the bar, and in the 3D graph the branch merges back and forks
+# off again. The order also sets the lane of each branch in the 3D graph (LANE_PLAN in
+# src/scripts/scene/graph/lane-plan.ts).
 stacks:
   - { name: Java Spring, from: 2021.75, to: 2026.58, years: 2021–26, current: true, labelSide: before }
   - { name: Angular, from: 2020.33, to: 2026.58, years: 2020–26, current: true, labelSide: before }
+  # Ionic at ROKSH (May 2020 – Oct 2021), Ionic and Flutter again at CareDx from 2025
+  - name: Ionic · Flutter
+    from: 2020.33
+    to: 2026.58
+    years: 2020–21 · 2025–26
+    current: true
+    labelSide: before
+    gaps:
+      - { from: 2021.75, to: 2025 }
   - { name: React, from: 2018, to: 2020.33, years: 2018–20, current: false, labelSide: before }
   - { name: TypeScript, from: 2017, to: 2026.58, years: 2017–26, current: true, labelSide: before }
   - { name: .NET · C#, from: 2015.25, to: 2021.83, years: 2015–21, current: false, labelSide: before }

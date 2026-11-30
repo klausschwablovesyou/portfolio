@@ -15,6 +15,10 @@ heading: The toolbox
 
 **Angular · RxJS** · React · KnockoutJS · Electron
 
+## Mobile
+
+Ionic · Flutter
+
 ## Data
 
 MSSQL · MySQL · Oracle PL/SQL · SQLite · MongoDB · Deno KV

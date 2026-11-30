@@ -18,4 +18,4 @@ languages:
     level: Professional · daily use
 ---
 
-Full stack senior developer and architect from Hungary, building for the web since 2003. I started with Flash and PHP and moved through .NET to TypeScript, React, Angular and Java Spring, with SQL underneath all the way: eight stacks in 23 years. For the last six years I have worked as an architect and team lead, designing the system, leading an international team, reviewing code and mentoring, while still shipping code myself.
+Full stack senior developer and architect from Hungary, building for the web since 2003. I started with Flash and PHP and moved through .NET to TypeScript, React, Angular and Java Spring, with SQL underneath all the way and Ionic and Flutter for mobile: nine stacks in 23 years. For the last six years I have worked as an architect and team lead, designing the system, leading an international team, reviewing code and mentoring, while still shipping code myself.

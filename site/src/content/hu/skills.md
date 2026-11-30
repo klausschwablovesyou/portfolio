@@ -15,6 +15,10 @@ heading: Az eszköztár
 
 **Angular · RxJS** · React · KnockoutJS · Electron
 
+## Mobil
+
+Ionic · Flutter
+
 ## Adat
 
 MSSQL · MySQL · Oracle PL/SQL · SQLite · MongoDB · Deno KV

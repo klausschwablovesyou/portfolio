@@ -3,7 +3,7 @@ htmlLang: en
 ogLocale: en_GB
 meta:
   title: Tibor Németh — Full Stack Software Architect
-  description: "CV and portfolio of Tibor Németh, Full Stack Software Architect from Hungary: 23 years of web development, eight stacks, most recently architect and team lead at CareDx."
+  description: "CV and portfolio of Tibor Németh, Full Stack Software Architect from Hungary: 23 years of web development, nine stacks, most recently architect and team lead at CareDx."
 a11y:
   skipLink: Skip to content
   mainNav: Sections

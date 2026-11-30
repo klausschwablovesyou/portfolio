@@ -1,5 +1,6 @@
 ---
 import type { SiteContent } from '../i18n';
+import { gapMask } from './gap-mask';
 
 interface Props {
   t: SiteContent;
@@ -39,7 +40,7 @@ const plotVars = `--t0:${timeline.start};--span:${timeline.end - timeline.start}
                 class:list={['track', st.labelSide, { now: st.current }]}
                 style={`--from:${st.from};--to:${st.to};--i:${i}`}
               >
-                <span class="bar" aria-hidden="true">
+                <span class="bar" aria-hidden="true" style={gapMask(st, st)}>
                   {st.segments?.map((sg) => (
                     <span
                       class="seg"
