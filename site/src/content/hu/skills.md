@@ -9,7 +9,7 @@ heading: Az eszköztár
 
 ## Keretrendszerek
 
-**.NET · Java Spring** · Laravel · Symfony · NestJS · Danet · Express · Node.js
+**.NET · Java Spring** · Laravel · Symfony · NestJS · Danet · Express · Node.js · Flask
 
 ## SPA
 
@@ -19,9 +19,13 @@ heading: Az eszköztár
 
 Ionic · Flutter
 
+## AI és agentek
+
+**Claude Code · AI agentek** · RAG · Qdrant · embedding és reranking · lokális LLM-ek (MLX, Qwen) · TensorFlow · TensorFlow Lite · OpenCV · OCR
+
 ## Adat
 
-MSSQL · MySQL · Oracle PL/SQL · SQLite · MongoDB · Deno KV
+PostgreSQL · MSSQL · MySQL · Oracle PL/SQL · SQLite · MongoDB · Deno KV
 
 ## CMS-ek
 

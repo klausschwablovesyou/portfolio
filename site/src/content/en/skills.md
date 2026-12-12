@@ -9,7 +9,7 @@ heading: The toolbox
 
 ## Frameworks
 
-**.NET · Java Spring** · Laravel · Symfony · NestJS · Danet · Express · Node.js
+**.NET · Java Spring** · Laravel · Symfony · NestJS · Danet · Express · Node.js · Flask
 
 ## SPA
 
@@ -19,9 +19,13 @@ heading: The toolbox
 
 Ionic · Flutter
 
+## AI & agents
+
+**Claude Code · AI agents** · RAG · Qdrant · embeddings & reranking · local LLMs (MLX, Qwen) · TensorFlow · TensorFlow Lite · OpenCV · OCR
+
 ## Data
 
-MSSQL · MySQL · Oracle PL/SQL · SQLite · MongoDB · Deno KV
+PostgreSQL · MSSQL · MySQL · Oracle PL/SQL · SQLite · MongoDB · Deno KV
 
 ## CMS
 
