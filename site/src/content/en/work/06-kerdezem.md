@@ -1,9 +1,9 @@
 ---
-name: Kérdezem.hu
+name: Veys
 company: Own project
 role: Creator · full stack developer
 years: "2026"
-url: https://kerdezem.hu/
+url: https://veys.app/
 tags: [Angular, PrimeNG, TypeScript, Deno · Danet, PostgreSQL, Docker]
 ---
 

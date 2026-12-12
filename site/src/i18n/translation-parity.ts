@@ -18,16 +18,19 @@ export class TranslationParity {
     }
   }
 
-  /** Years, link and tags of a product are the same in every language. */
+  /**
+   * Years and tags of a product are the same in every language, and so is whether it has a link.
+   * The link itself may differ: a product can have its own site per language (Kérdezem.hu / Veys).
+   */
   public assertSameFacts<Card extends { name: string; years: string; url?: string; tags: string[] }>(
     cards: Card[],
     referenceCards: Card[],
   ): void {
-    const facts = (c: Card) => JSON.stringify([c.years, c.url, c.tags]);
+    const facts = (c: Card) => JSON.stringify([c.years, c.url !== undefined, c.tags]);
     cards.forEach((card, i) => {
       if (facts(card) !== facts(referenceCards[i])) {
         throw new Error(
-          `src/content/${this.locale}/work/: "${card.name}" has other years, url or tags than in ${this.reference}/`,
+          `src/content/${this.locale}/work/: "${card.name}" has other years or tags than in, or a link only on one side of, ${this.reference}/`,
         );
       }
     });

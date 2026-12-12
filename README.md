@@ -82,7 +82,9 @@ name; a product's years, link and tags are in its frontmatter. What is the same 
 language is in `shared/`: the career timeline (stack chart and 3D graph) and the contact
 details. `site/src/content.config.ts` checks the frontmatter against the fields in
 `site/src/content-schema/`; `site/src/i18n/` reads the files for the templates and fails the
-build if a language misses a file or a product's years, link or tags differ between languages.
+build if a language misses a file, a product's years or tags differ between languages, or a
+product has a link in one language only (the link itself may differ, for a product with its own
+site per language).
 To add a language, copy a content folder and translate it, add the code to `locales` in
 `site/src/i18n/locale.ts`, and add it to `SUPPORTED_LOCALES` in `backend/src/locale/locale.ts`.
 
