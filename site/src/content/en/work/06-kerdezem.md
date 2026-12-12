@@ -1,5 +1,5 @@
 ---
-name: kerdezem.hu
+name: Kérdezem.hu
 company: Own project
 role: Creator · full stack developer
 years: "2026"

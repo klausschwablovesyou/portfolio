@@ -1,5 +1,5 @@
 ---
-name: kerdezem.hu
+name: Kérdezem.hu
 company: Saját projekt
 role: Ötletgazda · full stack fejlesztő
 years: "2026"
