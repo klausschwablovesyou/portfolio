@@ -1,7 +1,7 @@
 ---
 name: DoJoe
 company: Own project
-role: Full stack developer
+role: Creator · full stack developer
 years: "2026"
 url: https://dojoe.app/
 tags: [Angular, Ionic, TypeScript, Deno · Danet, PostgreSQL, Astro, Stripe, Docker]

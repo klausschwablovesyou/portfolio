@@ -1,7 +1,7 @@
 ---
 name: Kátyúradar
 company: Own project
-role: Full stack & ML developer
+role: Creator · full stack & ML developer
 years: "2026"
 url: https://katyuradar.hu/
 tags: [Flutter, TensorFlow Lite, TensorFlow · Keras, MobileNetV2, Python · Flask, Angular, Deno · Danet, PostgreSQL, Docker]

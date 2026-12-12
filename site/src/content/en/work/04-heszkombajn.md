@@ -1,7 +1,7 @@
 ---
 name: HÉSZKombájn
 company: Own project
-role: Full stack & AI developer
+role: Creator · full stack & AI developer
 years: "2026"
 tags: [Python, RAG, Qdrant, bge-m3, MLX-LM · Qwen, Apple Vision OCR, OpenCV, PostgreSQL, Angular, Deno · Danet]
 ---

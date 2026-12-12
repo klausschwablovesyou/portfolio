@@ -1,7 +1,7 @@
 ---
 name: DoJoe
 company: Saját projekt
-role: Full stack fejlesztő
+role: Ötletgazda · full stack fejlesztő
 years: "2026"
 url: https://dojoe.app/
 tags: [Angular, Ionic, TypeScript, Deno · Danet, PostgreSQL, Astro, Stripe, Docker]
