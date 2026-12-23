@@ -103,17 +103,26 @@ Every response gets cache and security headers (`backend/src/http/response-heade
 
 `site/src/scripts/scene/` draws two layers on one WebGL canvas, loaded on idle after the text:
 
-- **Background** (`cosmos/`): a nebula and star dust, an endless star field with parallax, a
-  ringed planet, a turning satellite and occasional shooting stars. Behind the contact
-  section a mountain landscape at dusk is drawn over it (`terrain/`), baked into a texture once.
+- **Background** (`cosmos/`): a galaxy seen from inside, an endless star field with parallax, a
+  ringed planet with storms, a turning satellite and occasional shooting stars. Behind the
+  contact section a mountain landscape at dusk is drawn over it (`terrain/`).
 - **Anchored objects**, tied to elements of the page: the career drawn as a git graph in the hero
   (`graph/`) and a steel throwing star (`shuriken/`).
 - **Post-processing** (`painting/`): a soft bloom, a slight vignette and a little grain.
 
-One sun (`scene-light.ts`) lights everything. The drawing buffer follows a pixel budget, so a large screen
-costs about what a laptop screen costs, and the quality steps down on its own when frames get
-slow. `?fx=0|1|2` pins a step (0 = no post-processing). With `prefers-reduced-motion` the scene
-renders a still frame. The page is fully readable without JavaScript or WebGL.
+Whatever is costly and does not change is computed once, on the GPU, and only looked up per frame
+(`baking/`): the gas of the sky, the clouds of the planet, the shape of the land and what lies on it.
+A bake is done in strips over many frames, so it never holds one up. One small tile of noise
+(`detail/`) gives rock, foil, steel, moons and clouds their fine structure.
+
+There is one sun, with two directions towards it (`scene-light.ts`): low behind the scene for
+the landscape and the throwing star, and from the front right for the planet and the satellite.
+Seen from behind, a planet hides the near arc of its rings in its own shadow. The drawing buffer
+follows a pixel budget, so a large screen costs about what a laptop screen costs, and the
+quality steps down on its own when frames get slow. `?fx=0|1|2` pins a step (0 = no
+post-processing). With `prefers-reduced-motion` the scene renders a still frame. The page is
+fully readable without JavaScript or WebGL. The build takes the comments out of the shaders
+(`shader-text-plugin.mjs`), so write as many as the source needs.
 
 `site/plan.md` is the original design brief and lists the design revisions and the reasons behind
 them.

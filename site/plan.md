@@ -488,3 +488,59 @@ edges were shown to the owner again and declined: the edges stay straight.
 | Selected work as one row per product | From 1024 px two columns, the right one lower and drifting. | `components/Work.astro`, `styles/sections.css` |
 | The roles of the Experience section as a plain list with one amber mark | A line in the left margin fills as the page scrolls through the list, and the mark of each role lights up when the fill reaches it. | `components/Experience.astro`, `styles/sections.css`, `scripts/motion.ts` |
 | Vite inlines assets under 4 kB into the CSS as `data:` URLs; the Cyrillic Extended file of Unbounded is one, and the backend's content security policy (`font-src 'self'`) rejected it with a console error | Font files are never inlined, whatever their size. | `astro.config.mjs` |
+
+### Sixth revision (2026-12-23, branch `scene-realism`)
+
+The owner asked for a much more lifelike, more interesting and more professional 3D scene that does not slow the page down. The themes, the content and the page around the scene are as they were. The plan for it was a file of its own; what matters of it is here.
+
+Three rules decided every trade-off: the frame cost does not rise (at most 5 % over `main` at any scroll stop), it stays a background (text on it keeps a contrast of 4.5:1), and recognisable beats physically exact.
+
+Paths are relative to `site/src/scripts/scene/`.
+
+| Was | Now | Where |
+|---|---|---|
+| A half-float picture buffer | A packed float buffer (`R11F_G11F_B10F`), half the memory; half floats remain the fallback. This is what pays for everything below. | `painting/light-target.ts` |
+| One bake, of the land, done in a single frame | Bakes are objects with one contract (`Bake`), done in strips over many frames and made again when the GPU connection was lost. The sky and the planet are baked before the scene is shown, the land three seconds later, or at once for whoever jumps to the end of the page. | `baking/`, `scene-stage.ts` |
+| Every surface with a noise of its own, or none | One shared, seamless tile of 256 × 256 texels: slope, noise and ridges. Rock, foil, steel, moons and clouds read their fine structure from it. | `detail/` |
+| Gas computed every frame in a buffer 288 px tall: soft blotches | Computed once for the whole scroll range, so it can afford warped filaments, dark dust that swallows the light behind it, and a warm side. | `cosmos/sky/` |
+| Stars of similar brightness | Points of light with the distribution of a real sky (many faint, few bright) and the colours of real temperatures; two of them carry spikes. | `cosmos/stars/` |
+| An egg-shaped globe with two tones in soft waves | A round globe: it is drawn on the axis of the camera and the finished picture is moved to its place. Its clouds are baked: uneven belts, eddies along their edges, a great storm and a chain of small ones. A halo of air, rings of ice instead of murky brown, moons with a surface. | `cosmos/planet/` |
+| Throwing star like blue plastic: one colour to a bevel, a sunburst on the plate | Steel: hollow-ground bevels that each run from dark to bright, fine lines along the edge, straight grinding marks, a blued plate. What it mirrors is darker and has a hard horizon. | `shuriken/` |
+| Satellite as an olive box, lit from behind | Crumpled gold and silver foil, three panels to a wing, a thick dish, lit from the front right like the planet. | `cosmos/satellite/`, `scene-light.ts` |
+| Mountains of straight segments, a blurred near ground, one flat haze | 420 × 150 grid points, closer together in the middle, and a bake of 2048 × 1024 (phones: 200 × 64 and 1024 × 512). Gullies run down the slopes. A second baked texture holds the light from the sky, the beds of rock, snow and scree. Grain on the near ground, mist in the valleys, thin clouds lit from below, and an evening that deepens as the camera comes down. | `terrain/` |
+| Shader comments sent to every visitor | The build takes them out. Without that the script would be over its budget. | `site/shader-text-plugin.mjs` |
+
+Decided differently from the plan:
+
+- The great storm is in the north, not in the south: there the near arc of the rings would cover it. It faces the camera at time 0, so the still frame of reduced motion shows it.
+- Dense screens (pixel ratio 1.4 and up) keep 2 samples per pixel. 4 are over the budget there; the measurements are below.
+
+Measured like the fourth revision (Apple M1 Pro, headless Chrome on the real GPU, `?fx=2`), `main` and this branch in turns in one session, because the load of the machine moves the numbers more than most changes do. Milliseconds per frame:
+
+| Viewport | Stop | `main` | Now | Ratio |
+|---|---|---|---|---|
+| 1440 × 900 at 2x | hero | 7.1 | 6.0 | 0.86 |
+| | stacks | 6.8 | 6.0 | 0.88 |
+| | work | 7.2 | 5.9 | 0.82 |
+| | page end | 8.3 | 7.2 | 0.87 |
+| 2560 × 1300 at 2x | hero | 10.6 | 7.8 | 0.74 |
+| | page end | 11.9 | 9.4 | 0.79 |
+| 390 × 844 at 3x (phone size) | hero | 4.3 | 3.5 | 0.82 |
+| | page end | 4.5, 4.8 | 4.2, 4.7 | 0.93, 0.98 |
+
+The page end at phone size is too cheap for short runs, which gave anything from 0.82 to 1.22; the numbers in the table are the medians of two runs of 720 frames. With 4 samples per pixel on the finished scene the laptop size came to 1.10 at the hero and 1.18 at the page end, over the limit.
+
+- The script is 166 kB gzipped (161 kB before; the limit was 171).
+- At the laptop size no frame took longer than 33 ms, neither while the land was baked nor after a jump straight to the end of the page. Loading has one long task of about 0.1 s, as on `main`.
+- The lowest contrast of a text over the scene is 4.55:1, at 390, 820, 1440 and 2560 px wide, against the brightest 5 % of what is really behind it. On `main` the line "PDF · one page" had 3.85:1 and 4.29:1.
+- Checked behind the Danet backend with its Content-Security-Policy, in both languages, at 390 × 844, 820 × 1180, 1440 × 900 at 2x and 2560 × 1300, and at the phone and laptop size also with `?fx=0` and with reduced motion: nothing in the console. A lost and restored GPU connection brings everything back. `astro check` and `astro build` pass. Safari, iOS, Android and other GPUs are untested, as before.
+
+Things to know when changing it further:
+
+- `SCENE_LIGHT` has two directions towards the one sun: `sun`, behind the scene, for the land and the throwing star, and `nearSun`, from the front right, for the bodies in space. The shadows of the land are baked, so the evening may change its colours (`terrain/dusk.ts`) but never move the sun.
+- The planet is drawn in the middle of the view and shifted by `uShift` in every one of its vertex shaders. three cannot cull it any more: `Cosmos.placePlanet` hides it when all of it is outside the view.
+- A bake stores data: its shader must not end with `#include <colorspace_fragment>`, and everything that draws into the picture must. The program of a material depends on the target it draws into, so `StripBake.compile` binds it first.
+- The gullies are cut out of the large shape of the land after its shadow is known. The shadow ray starts on the large shape; started from the bottom of a gully, everything would lie in shadow.
+- The glow behind the line "PDF · one page" of the contact section are the tightest place for contrast. Check it after every change of the evening's colours.
+
+Ideas that wait for the owner's yes, because they add something new: a still lake in the valley that mirrors the dusk (it would lie behind the footer text), a faint aurora over the mountains (it would compete with the text), a larger planet in the hero (it would reach into the year labels of the graph).

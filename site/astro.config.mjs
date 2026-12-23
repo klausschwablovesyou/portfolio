@@ -14,7 +14,7 @@ export default defineConfig({
   vite: {
     plugins: [shaderTextPlugin()],
     build: {
-      // three.js is one ~605 kB chunk (152 kB gzipped), loaded on idle after the text.
+      // The scene with three.js is one ~646 kB chunk (166 kB gzipped), loaded on idle after the text.
       chunkSizeWarningLimit: 700,
       // A font file is never inlined into the CSS as a data: URL, however small it is: the
       // backend's content security policy takes fonts from the site itself only
