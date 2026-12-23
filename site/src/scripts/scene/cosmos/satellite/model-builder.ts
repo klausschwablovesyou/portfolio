@@ -1,6 +1,12 @@
 import { BufferGeometry, Euler, Float32BufferAttribute, Matrix4, Quaternion, Vector3 } from 'three';
 
-/** Collects the parts of a model into one geometry, each vertex tagged with what its part is made of (aPart). */
+/** How much light reaches a point of the model past its other parts: 1 all of it, 0 none. kind: what the point is made of. */
+type Openness = (point: Vector3, kind: number) => number;
+
+/**
+ * Collects the parts of a model into one geometry, each vertex tagged with what its part is made
+ * of (aPart) and how open it lies (aOpen), which is darker where parts meet.
+ */
 export class ModelBuilder {
   private static readonly ONE = new Vector3(1, 1, 1);
 
@@ -8,7 +14,11 @@ export class ModelBuilder {
   private readonly normal: number[] = [];
   private readonly uv: number[] = [];
   private readonly part: number[] = [];
+  private readonly open: number[] = [];
+  private readonly point = new Vector3();
   private readonly turnQuaternion = new Quaternion();
+
+  public constructor(private readonly openness: Openness) {}
 
   /**
    * Adds `geometry`, placed by `at` and turned by `turn` (Euler angles), made of `kind`;
@@ -27,6 +37,7 @@ export class ModelBuilder {
       this.normal.push(n.getX(i), n.getY(i), n.getZ(i));
       this.uv.push(t.getX(i), t.getY(i));
       this.part.push(kind);
+      this.open.push(this.openness(this.point.fromBufferAttribute(p, i), kind));
     }
     if (flat !== geometry) flat.dispose();
     geometry.dispose();
@@ -38,5 +49,6 @@ export class ModelBuilder {
     geometry.setAttribute('normal', new Float32BufferAttribute(this.normal, 3));
     geometry.setAttribute('uv', new Float32BufferAttribute(this.uv, 2));
     geometry.setAttribute('aPart', new Float32BufferAttribute(this.part, 1));
+    geometry.setAttribute('aOpen', new Float32BufferAttribute(this.open, 1));
   }
 }

@@ -11,8 +11,8 @@ export class CosmosUniforms {
   public readonly uTravel = { value: new Vector2() };
   /** device pixels per CSS pixel, times the size of the view against a 900 px tall one */
   public readonly uPx = { value: 1 };
-  /** towards the sun, in view space (see ../scene-light.ts): low, to the right and behind, so everything is backlit */
-  public readonly uLight = { value: SCENE_LIGHT.sun.clone() };
+  /** towards the sun of the bodies in space, in view space (see ../scene-light.ts) */
+  public readonly uLight = { value: SCENE_LIGHT.nearSun };
   /** x = gain, y = exponent of `emit` (see shaders/emit.glsl.ts) */
   public readonly uGain = { value: new Vector2(1, 1) };
 }

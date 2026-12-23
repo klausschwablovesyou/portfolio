@@ -89,7 +89,7 @@ export class Cosmos {
   private readonly sky: Sky;
   private readonly stars = new Stars(this.uniforms);
   private readonly planet: Planet;
-  private readonly satellite = new Satellite(this.uniforms);
+  private readonly satellite: Satellite;
   private readonly meteor = new Meteor(this.uniforms);
 
   private aspect = 1;
@@ -113,6 +113,7 @@ export class Cosmos {
     this.uniforms.uGain.value.set(direct ? 0.68 : 1, direct ? 1.2 : 1);
     this.sky = new Sky(this.uniforms, direct, eightBit);
     this.planet = new Planet({ small, detail, gain: this.uniforms.uGain });
+    this.satellite = new Satellite(this.uniforms, detail);
     this.bake = new BakeSequence([this.sky.bake, this.planet.bake]);
 
     // far to near; the planet is drawn after the stars, so its dark disc covers them

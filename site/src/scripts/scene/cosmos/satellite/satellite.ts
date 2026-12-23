@@ -1,4 +1,4 @@
-import { BufferGeometry, Float32BufferAttribute, Group, Mesh, Points } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, Points, type Texture } from 'three';
 import type { CosmosUniforms } from '../cosmos-uniforms';
 import { BeaconMaterial } from './beacon-material';
 import { HullMaterial } from './hull-material';
@@ -27,11 +27,12 @@ export class Satellite {
   private readonly beaconGeometry = new BufferGeometry();
   private readonly beaconMaterial: BeaconMaterial;
 
-  public constructor(cosmos: CosmosUniforms) {
+  /** detail: the shared noise (see DetailNoise) */
+  public constructor(cosmos: CosmosUniforms, detail: Texture) {
     this.attitude.add(this.spin);
     this.group.add(this.attitude);
 
-    this.material = new HullMaterial(cosmos, this.brightness);
+    this.material = new HullMaterial(cosmos, detail, this.brightness);
     const body = new Mesh(this.geometry, this.material);
     body.renderOrder = 0;
 
