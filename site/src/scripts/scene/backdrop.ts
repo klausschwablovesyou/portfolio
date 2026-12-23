@@ -18,8 +18,6 @@ import type { Viewport } from './viewport';
 export class Backdrop implements Layer {
   /** world units the landscape camera flies per pixel scrolled */
   private static readonly SCROLL_TO_WORLD = 0.02;
-  /** rows of the land grid, on a phone and elsewhere */
-  private static readonly LAND_ROWS = { small: 64, large: 96 };
 
   private readonly cosmos: Cosmos;
   private readonly landSection = Anchor.find('#contact');
@@ -38,10 +36,10 @@ export class Backdrop implements Layer {
     detail: Texture,
     direct: boolean,
   ) {
-    const { small, large } = Backdrop.LAND_ROWS;
+    const { small, aspect } = viewport;
     const eightBit = !floatBuffersSupported(renderer);
-    this.cosmos = new Cosmos({ small: viewport.small, direct, eightBit, detail });
-    this.terrain = this.landSection ? new Terrain(viewport.small ? small : large, viewport.aspect, eightBit) : null;
+    this.cosmos = new Cosmos({ small, direct, eightBit, detail });
+    this.terrain = this.landSection ? new Terrain({ small, aspect, eightBit, detail }) : null;
   }
 
   /** Reads the DOM geometry: when the layout can have changed, never per frame. */

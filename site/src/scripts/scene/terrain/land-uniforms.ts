@@ -5,6 +5,8 @@ import { LAND } from './land';
 export class LandUniforms {
   /** the baked land: height, normal and shadow (see shaders/land-bake.fragment.glsl.ts) */
   public readonly tBake = { value: null as Texture | null };
+  /** what lies on the baked land (see shaders/land-cover.fragment.glsl.ts) */
+  public readonly tCover = { value: null as Texture | null };
   /** x and depth of the first texel of the bake, then its width and depth */
   public readonly uRect = {
     value: new Vector4(

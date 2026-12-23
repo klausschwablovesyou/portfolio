@@ -1,20 +1,33 @@
-import { Mesh, PerspectiveCamera, PlaneGeometry, Scene } from 'three';
+import { Mesh, PerspectiveCamera, PlaneGeometry, Scene, type Texture } from 'three';
 import type { Bake } from '../baking/bake';
 import type { FrameState } from '../frame-state';
 import { mix } from '../math';
+import { Dusk } from './dusk';
 import { HorizonGlowMaterial } from './horizon-glow-material';
 import { LAND } from './land';
 import { LandBake } from './land-bake';
 import { LandGridGeometry } from './land-grid-geometry';
 import { LandMaterial } from './land-material';
+import { LAND_RESOLUTION } from './land-resolution';
 import { LandUniforms } from './land-uniforms';
+
+type TerrainOptions = {
+  /** a phone: a coarser grid and bake */
+  small: boolean;
+  /** width / height of the picture */
+  aspect: number;
+  /** the GPU has no float buffers to bake into */
+  eightBit: boolean;
+  /** the shared noise (see DetailNoise) */
+  detail: Texture;
+};
 
 /**
  * The landscape behind the contact section: where the journey through space ends. Mountain
  * ridges at dusk, backlit by the low sun on the right: thin warm light along the crests, the
- * near slopes in blue shadow, each further ridge paler in the haze, a glowing horizon. It is
- * drawn over the cosmos, and its sky is only that glow, so the stars and the planet stay
- * visible above the mountains.
+ * near slopes in blue shadow, mist in the valleys, each further ridge paler in the haze, a
+ * glowing horizon with a few thin clouds. It is drawn over the cosmos, and its sky is only that
+ * glow, so the stars and the planet stay visible above the mountains.
  *
  * Scrolling flies the camera forward over the land. The travel is counted back from the end of
  * the page (0 there), so the same stretch is seen whatever the length of the page. The grid
@@ -32,30 +45,31 @@ export class Terrain {
   public readonly camera: PerspectiveCamera;
 
   private readonly uniforms = new LandUniforms();
+  private readonly dusk = new Dusk();
   private readonly landBake: LandBake;
   private readonly landGeometry: LandGridGeometry;
   private readonly landMaterial: LandMaterial;
   private readonly skyGeometry = new PlaneGeometry(1000, 320);
-  private readonly skyMaterial = new HorizonGlowMaterial();
+  private readonly skyMaterial: HorizonGlowMaterial;
   /** the distance between two rows of the grid */
   private readonly rowStep: number;
   /** the height of the mountains the bake is made for */
   private bakedAmp = Terrain.AMP;
 
-  /** rows: the rows of the grid, from the camera to the horizon; eightBit: the GPU has no float buffers to bake into */
-  public constructor(rows: number, aspect: number, eightBit: boolean) {
+  public constructor({ small, aspect, eightBit, detail }: TerrainOptions) {
+    const resolution = small ? LAND_RESOLUTION.small : LAND_RESOLUTION.large;
     this.camera = new PerspectiveCamera(LAND.fov, aspect, 0.5, 400);
     this.camera.rotation.order = 'YXZ';
-    this.rowStep = (LAND.far - LAND.near) / (rows - 1);
+    this.rowStep = (LAND.far - LAND.near) / (resolution.rows - 1);
 
-    this.landBake = new LandBake(this.uniforms, Terrain.AMP, eightBit);
-    this.uniforms.tBake.value = this.landBake.texture;
-    this.landMaterial = new LandMaterial(this.uniforms, eightBit);
-    this.landGeometry = new LandGridGeometry(LAND.cols, rows);
+    this.landBake = new LandBake(this.uniforms, resolution, Terrain.AMP, eightBit);
+    this.landMaterial = new LandMaterial(this.uniforms, this.dusk, detail, eightBit);
+    this.landGeometry = new LandGridGeometry(resolution.cols, resolution.rows);
     const land = new Mesh(this.landGeometry, this.landMaterial);
     land.frustumCulled = false;
     land.renderOrder = 1;
 
+    this.skyMaterial = new HorizonGlowMaterial(this.dusk, detail);
     const sky = new Mesh(this.skyGeometry, this.skyMaterial);
     sky.position.set(0, 40, -(LAND.far + 40));
     sky.renderOrder = 0;
@@ -74,12 +88,15 @@ export class Terrain {
    * travel: how far the camera is from where it stands at the end of the page, in world units
    * (0 at the end, negative before it).
    * rise: 0 = low camera with the horizon in the lower third, 1 = high camera looking down.
+   * The evening grows later as the camera comes down.
    */
   public update(frame: FrameState, travel: number, rise: number): void {
     const { time, pointer } = frame;
     const at = Math.min(0, Math.max(-LAND.travel, travel));
     this.uniforms.uTravel.value = at;
     this.uniforms.uShift.value = at - Math.floor(at / this.rowStep) * this.rowStep;
+    this.dusk.setHour(1 - rise);
+    this.skyMaterial.time = time;
     // a hand-held camera never stands perfectly still
     const swayPitch = Math.sin(time * 0.31) * 0.004 + Math.sin(time * 0.73 + 1.3) * 0.002;
     const swayYaw = Math.sin(time * 0.27 + 0.6) * 0.006 + Math.sin(time * 0.61) * 0.0025;

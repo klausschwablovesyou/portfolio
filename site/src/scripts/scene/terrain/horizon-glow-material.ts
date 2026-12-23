@@ -1,14 +1,17 @@
-import { Color, ShaderMaterial } from 'three';
+import { ShaderMaterial, type Texture } from 'three';
 import { SCENE_LIGHT } from '../scene-light';
+import type { Dusk } from './dusk';
 import { horizonGlowFragment } from './shaders/horizon-glow.fragment.glsl';
 import { horizonGlowVertex } from './shaders/horizon-glow.vertex.glsl';
 
 /**
  * The sky of the landscape is only its horizon: a glow that is opaque at and under the horizon,
  * warm towards the sun, and thins out upwards into the night, where the cosmos shows through.
+ * A few thin clouds lie low in it, lit from below.
  */
 export class HorizonGlowMaterial extends ShaderMaterial {
-  public constructor() {
+  /** detail: the shared noise (see DetailNoise) */
+  public constructor(dusk: Dusk, detail: Texture) {
     super({
       vertexShader: horizonGlowVertex,
       fragmentShader: horizonGlowFragment,
@@ -17,12 +20,15 @@ export class HorizonGlowMaterial extends ShaderMaterial {
       transparent: true,
       depthWrite: false,
       uniforms: {
-        uHazeCool: { value: new Color('#1F4656') },
-        uHazeWarm: { value: new Color('#C4835A') },
+        ...dusk.skyUniforms,
+        tDetail: { value: detail },
         uSunDir: { value: SCENE_LIGHT.sun },
-        uSun: { value: SCENE_LIGHT.sunColor },
-        uTeal: { value: new Color('#173B4B') },
+        uTime: { value: 0 },
       },
     });
+  }
+
+  public set time(seconds: number) {
+    this.uniforms.uTime.value = seconds;
   }
 }
