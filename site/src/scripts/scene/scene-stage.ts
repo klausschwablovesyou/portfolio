@@ -2,6 +2,7 @@ import { WebGLRenderer } from 'three';
 import { Backdrop } from './backdrop';
 import type { Bake } from './baking/bake';
 import { BakeRunner } from './baking/bake-runner';
+import { BakeSequence } from './baking/bake-sequence';
 import { DetailNoise } from './detail/detail-noise';
 import type { FrameState } from './frame-state';
 import { floatTargetsAvailable } from './gpu-support';
@@ -90,7 +91,7 @@ export class SceneStage {
     this.overlay = new Overlay(this.viewport, JSON.parse(canvas.dataset.graph ?? ''));
     this.pointer = new SmoothedPointer(this.viewport);
     this.gate = new RenderGate(this.wake);
-    this.openingBake = this.detail.bake;
+    this.openingBake = new BakeSequence([this.detail.bake, this.backdrop.openingBake]);
     this.openingRunner = new BakeRunner(renderer, this.openingBake);
     const { landBake } = this.backdrop;
     this.landRunner = landBake && new BakeRunner(renderer, landBake);

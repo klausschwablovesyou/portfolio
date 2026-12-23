@@ -1,4 +1,5 @@
-import { Group, PerspectiveCamera, Scene, type Object3D, type WebGLRenderer } from 'three';
+import { Group, PerspectiveCamera, Scene, type Object3D } from 'three';
+import type { Bake } from '../baking/bake';
 import type { FrameState } from '../frame-state';
 import { wrap } from '../math';
 import { CosmosUniforms } from './cosmos-uniforms';
@@ -91,16 +92,18 @@ export class Cosmos {
 
   /**
    * small: a phone-sized window;
-   * direct: the picture goes straight to the canvas instead of through the film look.
+   * direct: the picture goes straight to the canvas instead of through the film look;
+   * eightBit: the GPU has no float buffers to bake into.
    */
   public constructor(
     private readonly small: boolean,
     direct: boolean,
+    eightBit: boolean,
   ) {
     this.camera.rotation.order = 'YXZ';
     // see shaders/emit.glsl.ts: light added straight to an sRGB canvas is bent back to about the same look
     this.uniforms.uGain.value.set(direct ? 0.68 : 1, direct ? 1.2 : 1);
-    this.sky = new Sky(this.uniforms, direct);
+    this.sky = new Sky(this.uniforms, direct, eightBit);
 
     // far to near; the planet is drawn after the stars, so its dark disc covers them
     const parts: Object3D[] = [this.stars.points, this.planet.group, this.satellite.group, this.meteor.mesh];
@@ -129,7 +132,7 @@ export class Cosmos {
     const drop = (1 - frame.intro) * (1 - frame.intro) * INTRO_DROP;
     const tx = floatX + pointer.x * 0.9;
     const drift = floatY + pointer.y * 0.5 + drop;
-    const ty = -screens * 2 * COSMOS_VIEW.halfHeight * REF + drift;
+    const ty = drift - Cosmos.scrollTravel(screens);
     this.uniforms.uTravel.value.set(tx, ty);
 
     // a hand-held camera never points perfectly still
@@ -144,13 +147,14 @@ export class Cosmos {
     this.meteor.update(time, this.aspect, this.viewHeight);
   }
 
-  /** Every frame, before the scene is drawn: updates the small off-screen buffers. */
-  public prerender(renderer: WebGLRenderer): void {
-    this.sky.prerender(renderer);
+  /** What has to be baked before the scene is drawn. */
+  public get bake(): Bake {
+    return this.sky.bake;
   }
 
   /** viewHeight: in CSS pixels; layout: what the page says about itself */
-  public resize(aspect: number, viewHeight: number, pixelRatio: number, { margin, band, spot }: Layout): void {
+  public resize(aspect: number, viewHeight: number, pixelRatio: number, layout: Layout): void {
+    const { margin, band, spot, maxScroll } = layout;
     this.aspect = aspect;
     this.viewHeight = viewHeight;
     this.fit = Math.min(1, Math.max(0.62, aspect / 1.1));
@@ -164,7 +168,7 @@ export class Cosmos {
     this.camera.updateProjectionMatrix();
     // sizes given in pixels grow a little with the view, so a large screen is not all specks
     this.uniforms.uPx.value = pixelRatio * Math.min(1.4, Math.max(0.85, viewHeight / 900));
-    this.sky.resize(aspect, viewHeight, pixelRatio);
+    this.sky.resize(aspect, viewHeight, pixelRatio, Cosmos.scrollTravel(maxScroll / viewHeight));
     this.stars.resize(aspect);
   }
 
@@ -174,6 +178,11 @@ export class Cosmos {
     this.planet.dispose();
     this.satellite.dispose();
     this.meteor.dispose();
+  }
+
+  /** How far down the camera is after so many view heights scrolled, in world units. */
+  private static scrollTravel(screens: number): number {
+    return screens * 2 * COSMOS_VIEW.halfHeight * REF;
   }
 
   /** tx, drift: how far the camera has moved sideways and up, without the scroll */

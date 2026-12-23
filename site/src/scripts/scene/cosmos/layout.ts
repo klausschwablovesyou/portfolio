@@ -9,4 +9,6 @@ export type Layout = {
   band: number;
   /** the free spot beside the buttons of the first screen, x and y in the view, or null */
   spot: [number, number] | null;
+  /** the scroll range of the page, in pixels */
+  maxScroll: number;
 };

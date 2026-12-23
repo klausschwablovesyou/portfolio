@@ -11,15 +11,15 @@ export const starFragment = /* glsl */ `
     float r2 = dot(c, c);
     float light;
     if (vBright > 0.5) {
-      // a small hard core in a soft halo that fades out before the edge of the sprite
+      // a small hard core in a very faint halo that fades out before the edge of the sprite
       vec2 q = c * vHalf; // CSS pixels from the centre
       float d2 = dot(q, q);
       float edge = 1.0 - smoothstep(0.55, 1.0, sqrt(r2));
-      light = exp(-d2 * 0.8) + edge * 0.07 / (1.0 + d2 * 0.3);
+      light = exp(-d2 * 1.9) + edge * 0.022 / (1.0 + d2 * 0.22);
       if (vBright > 1.5) {
         // thin diffraction spikes, off the axes
         vec2 t = abs(vec2(q.x * vTurn.x - q.y * vTurn.y, q.x * vTurn.y + q.y * vTurn.x));
-        light += edge * exp(-min(t.x, t.y) * 2.4) * exp(-max(t.x, t.y) * 3.6 / vHalf) * 0.2;
+        light += edge * exp(-min(t.x, t.y) * 2.8) * exp(-max(t.x, t.y) * 4.2 / vHalf) * 0.16;
       }
     } else {
       light = exp(-r2 * 4.5);

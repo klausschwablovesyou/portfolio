@@ -1,6 +1,8 @@
-/* On screen: the enlarged gas, plus the star dust at full resolution. */
+/* On screen: the baked gas, enlarged, plus the star dust at full resolution. */
 export const skyFragment = /* glsl */ `
   uniform sampler2D tGas;
+  uniform vec4 uRect; // the baked stretch of the sky, in view heights
+  uniform float uAspect;
   uniform vec2 uTravel;
   uniform vec2 uLook;
   uniform float uPerDepth;
@@ -34,14 +36,17 @@ export const skyFragment = /* glsl */ `
   }
 
   void main() {
-    vec4 gas = texture2D(tGas, vUv);
+    // where this pixel is on the sky: the travel of the camera moves it a little, a turn moves it all
+    vec2 moved = uTravel * uPerDepth + uLook;
+    vec2 at = (vUv - 0.5) * vec2(uAspect, 1.0) + moved;
+    vec4 gas = texture2D(tGas, (at - uRect.xy) / uRect.zw);
     #ifdef GAS_SQRT
       gas.rgb *= gas.rgb;
     #endif
     vec3 col = gas.rgb;
 
     // star dust, in CSS pixels so it is as fine on every screen; denser in the band
-    vec2 px = gl_FragCoord.xy / uRatio + (uTravel * uPerDepth + uLook) * uViewPx;
+    vec2 px = gl_FragCoord.xy / uRatio + moved * uViewPx;
     col += dust(px, 11.0, 0.025 + 0.2 * gas.a);
 
     gl_FragColor = vec4(col, 1.0);

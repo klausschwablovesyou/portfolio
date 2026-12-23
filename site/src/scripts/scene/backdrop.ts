@@ -36,7 +36,7 @@ export class Backdrop implements Layer {
   ) {
     const { small, large } = Backdrop.LAND_ROWS;
     const eightBit = !floatBuffersSupported(renderer);
-    this.cosmos = new Cosmos(viewport.small, direct);
+    this.cosmos = new Cosmos(viewport.small, direct, eightBit);
     this.terrain = this.landSection ? new Terrain(viewport.small ? small : large, viewport.aspect, eightBit) : null;
   }
 
@@ -58,7 +58,8 @@ export class Backdrop implements Layer {
     const { height } = viewport;
     const { maxScroll } = this.page;
     cosmos.update(frame, frame.scrollEase / height, Math.min(1, frame.scrollEase / maxScroll));
-    cosmos.prerender(this.renderer);
+    // done before the canvas was shown; again only when the window or the page changed its shape
+    cosmos.bake.finish(this.renderer);
 
     this.landOn = false;
     if (!terrain || !landSection) return;
@@ -78,6 +79,11 @@ export class Backdrop implements Layer {
     if (!this.terrain || !this.landOn) return;
     renderer.clearDepth();
     renderer.render(this.terrain.scene, this.terrain.camera);
+  }
+
+  /** What has to be baked before the first picture. */
+  public get openingBake(): Bake {
+    return this.cosmos.bake;
   }
 
   /** What the landscape needs baked, or null when the page has none. */
