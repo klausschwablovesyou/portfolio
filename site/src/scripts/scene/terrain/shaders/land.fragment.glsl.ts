@@ -1,4 +1,3 @@
-import { LAND } from '../land';
 import { horizon } from './horizon.glsl';
 import { landNormal } from './land-normal.glsl';
 

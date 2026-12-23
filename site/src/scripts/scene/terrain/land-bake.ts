@@ -4,7 +4,6 @@ import {
   LinearMipmapLinearFilter,
   UnsignedByteType,
   WebGLRenderTarget,
-  type Texture,
   type TextureDataType,
 } from 'three';
 import type { Bake } from '../baking/bake';

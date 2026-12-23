@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { shaderTextPlugin } from './shader-text-plugin.mjs';
 
 // Static output only. Language routing is done by the [lang] route (src/pages/[lang]/index.astro)
 // and, in production, by the Danet backend at "/". Astro's own i18n routing is not used, so it
@@ -11,6 +12,7 @@ export default defineConfig({
   build: { format: 'directory' },
   devToolbar: { enabled: false },
   vite: {
+    plugins: [shaderTextPlugin()],
     build: {
       // three.js is one ~605 kB chunk (152 kB gzipped), loaded on idle after the text.
       chunkSizeWarningLimit: 700,
