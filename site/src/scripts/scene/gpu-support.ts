@@ -22,3 +22,11 @@ export function floatTargetsAvailable(): boolean {
 export function floatBuffersSupported(renderer: WebGLRenderer): boolean {
   return renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
 }
+
+/**
+ * True when this renderer's context can draw into packed float buffers (R11F_G11F_B10F). A GPU
+ * that has only EXT_color_buffer_half_float can not: it draws into half floats.
+ */
+export function packedFloatBuffersSupported(renderer: WebGLRenderer): boolean {
+  return renderer.extensions.has('EXT_color_buffer_float');
+}

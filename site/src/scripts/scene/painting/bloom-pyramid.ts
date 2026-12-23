@@ -1,7 +1,7 @@
 import { Vector2, type Texture, type WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { FullscreenMaterial } from '../fullscreen/fullscreen-material';
 import type { FullscreenPass } from '../fullscreen/fullscreen-pass';
-import { HalfFloatTarget } from './half-float-target';
+import { LightTarget } from './light-target';
 import { bloomDownFragment } from './shaders/bloom-down.fragment.glsl';
 import { bloomPrefilterFragment } from './shaders/bloom-prefilter.fragment.glsl';
 import { bloomUpFragment } from './shaders/bloom-up.fragment.glsl';
@@ -13,8 +13,8 @@ import { bloomUpFragment } from './shaders/bloom-up.fragment.glsl';
 export class BloomPyramid {
   private static readonly LEVELS = 4;
 
-  private readonly down = Array.from({ length: BloomPyramid.LEVELS }, () => new HalfFloatTarget());
-  private readonly up = Array.from({ length: BloomPyramid.LEVELS - 1 }, () => new HalfFloatTarget());
+  private readonly down: LightTarget[];
+  private readonly up: LightTarget[];
   private readonly prefilter: FullscreenMaterial;
   private readonly downMaterial = new FullscreenMaterial(bloomDownFragment, {
     tColor: { value: null },
@@ -26,11 +26,14 @@ export class BloomPyramid {
     uHalfTexel: { value: new Vector2() },
   });
 
-  /** source: the picture the light is taken from */
+  /** source: the picture the light is taken from; packed: how the light is stored (see LightTarget) */
   public constructor(
     private readonly pass: FullscreenPass,
     source: Texture,
+    packed: boolean,
   ) {
+    this.down = Array.from({ length: BloomPyramid.LEVELS }, () => new LightTarget({ packed }));
+    this.up = Array.from({ length: BloomPyramid.LEVELS - 1 }, () => new LightTarget({ packed }));
     this.prefilter = new FullscreenMaterial(bloomPrefilterFragment, {
       tColor: { value: source },
       uTexel: { value: new Vector2() },

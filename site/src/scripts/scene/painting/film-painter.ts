@@ -1,12 +1,12 @@
 import { Vector2, type Color, type WebGLRenderer } from 'three';
-import { floatBuffersSupported } from '../gpu-support';
+import { floatBuffersSupported, packedFloatBuffersSupported } from '../gpu-support';
 import { FullscreenMaterial } from '../fullscreen/fullscreen-material';
 import { FullscreenPass } from '../fullscreen/fullscreen-pass';
 import { BloomPyramid } from './bloom-pyramid';
 import type { FrameLook } from './frame-look';
 import type { FramePainter } from './frame-painter';
-import { HalfFloatTarget } from './half-float-target';
 import type { Layer } from './layer';
+import { LightTarget } from './light-target';
 import { filmFragment } from './shaders/film.fragment.glsl';
 
 /**
@@ -18,8 +18,8 @@ import { filmFragment } from './shaders/film.fragment.glsl';
  *  4. final pass: a slight vignette, highlight roll-off, conversion to sRGB and a little grain
  *     against banding.
  *
- * Everything is linear light in half-float targets until the last pass, so the dark gradients
- * do not band.
+ * Everything is linear light in float targets (LightTarget) until the last pass, so the dark
+ * gradients do not band.
  */
 export class FilmPainter implements FramePainter {
   /** how much of the blurred light is added back */
@@ -31,34 +31,43 @@ export class FilmPainter implements FramePainter {
 
   public readonly film = true;
 
-  private readonly picture = new HalfFloatTarget(FilmPainter.SAMPLES, true);
+  private readonly picture: LightTarget;
   private readonly resolution = new Vector2(4, 4);
   private readonly pass = new FullscreenPass();
-  private readonly bloom = new BloomPyramid(this.pass, this.picture.texture);
-  private readonly final = new FullscreenMaterial(filmFragment, {
-    tColor: { value: this.picture.texture },
-    tBloom: { value: this.bloom.texture },
-    uResolution: { value: this.resolution },
-    uBloom: { value: FilmPainter.BLOOM },
-    uVignette: { value: 0.26 },
-    uGrain: { value: 0.011 },
-    uTime: { value: 0 },
-  });
+  private readonly bloom: BloomPyramid;
+  private readonly final: FullscreenMaterial;
 
+  /** packed: how the light is stored (see LightTarget) */
   private constructor(
     private readonly renderer: WebGLRenderer,
     private readonly clearColor: Color,
-  ) {}
+    packed: boolean,
+  ) {
+    this.picture = new LightTarget({ packed, samples: FilmPainter.SAMPLES, depth: true });
+    this.bloom = new BloomPyramid(this.pass, this.picture.texture, packed);
+    this.final = new FullscreenMaterial(filmFragment, {
+      tColor: { value: this.picture.texture },
+      tBloom: { value: this.bloom.texture },
+      uResolution: { value: this.resolution },
+      uBloom: { value: FilmPainter.BLOOM },
+      uVignette: { value: 0.26 },
+      uGrain: { value: 0.011 },
+      uTime: { value: 0 },
+    });
+  }
 
   /** The painter, or null when the GPU does not give it the render targets it needs. */
   public static tryCreate(renderer: WebGLRenderer, clearColor: Color): FilmPainter | null {
-    // half-float colour targets are needed; without them the caller draws straight to the screen
+    // float colour targets are needed; without them the caller draws straight to the screen
     if (!floatBuffersSupported(renderer)) return null;
-    const painter = new FilmPainter(renderer, clearColor);
-    // a GPU that refuses the float targets after all gets the plain picture, not a black one
-    painter.resize(16, 16, FilmPainter.SAMPLES);
-    if (painter.targetsComplete()) return painter;
-    painter.dispose();
+    // packed where the GPU can: half the memory, so every sample of the picture costs less
+    for (const packed of packedFloatBuffersSupported(renderer) ? [true, false] : [false]) {
+      const painter = new FilmPainter(renderer, clearColor, packed);
+      // a GPU that refuses the targets after all gets the plain picture, not a black one
+      painter.resize(16, 16, FilmPainter.SAMPLES);
+      if (painter.targetsComplete()) return painter;
+      painter.dispose();
+    }
     return null;
   }
 
