@@ -1,6 +1,6 @@
 # Measurements behind the scene realism plan
 
-Taken on 2026-12-23 for [plan-scene-realism.md](plan-scene-realism.md), on `main` at `15020ff` and on throwaway builds of it.
+Taken on 2026-12-23 for the plan that became the [sixth revision](plan.md#sixth-revision-2026-12-23-branch-scene-realism), on `main` at `15020ff` and on throwaway builds of it.
 
 **Setup:** Apple M1 Pro, headless Chrome on the real GPU, quality pinned with `?fx=2`, tool `.design-review/tools/bench.mjs`. All numbers are mean milliseconds per frame, CPU and GPU together. 60 fps allows 16.7 ms. Safari, phones and other GPUs were not measured.
 
