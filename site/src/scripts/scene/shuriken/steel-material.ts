@@ -1,26 +1,30 @@
-import { Color, ShaderMaterial } from 'three';
+import { Color, ShaderMaterial, type Texture } from 'three';
 import { SCENE_LIGHT } from '../scene-light';
 import { steelFragment } from './shaders/steel.fragment.glsl';
 import { steelVertex } from './shaders/steel.vertex.glsl';
 
 /**
- * Dark steel that has no lights of its own to answer to: it mirrors the dusk around it (a dark
- * sky, the glow of the horizon, the low sun behind it on the right), so the ground bevels flash
- * as it turns and the flats carry a soft brushed sheen.
+ * Steel is recognised by contrast: it has no lights of its own to answer to, it mirrors the dusk
+ * around it, dark right beside bright (a night sky, a thin horizon with black ground under it, a
+ * pale light behind the viewer, the low sun). The bevels are ground hollow, so each shows a whole
+ * strip of those surroundings, and the plate is blued and brushed in straight lines.
  */
 export class SteelMaterial extends ShaderMaterial {
-  public constructor() {
+  /** detail: the shared noise (see DetailNoise) */
+  public constructor(detail: Texture) {
     super({
       vertexShader: steelVertex,
       fragmentShader: steelFragment,
       uniforms: {
+        tDetail: { value: detail },
         uSunDir: { value: SCENE_LIGHT.sun },
         uSun: { value: SCENE_LIGHT.sunColor },
-        uSky: { value: new Color('#16303F') },
-        uSoft: { value: new Color('#9DB9CC') },
-        uCool: { value: new Color('#2C5A6C') },
-        uWarm: { value: new Color('#C98A55') },
-        uGroundTone: { value: new Color('#070D12') },
+        uZenith: { value: new Color('#0B1B26') },
+        uSoft: { value: new Color('#B4CBD8') },
+        uCool: { value: new Color('#5E9CB4') },
+        uWarm: { value: new Color('#E0A06A') },
+        uGroundTone: { value: new Color('#04080B') },
+        uPlanet: { value: new Color('#D9C7A0') },
       },
     });
   }

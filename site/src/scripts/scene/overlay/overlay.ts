@@ -1,4 +1,4 @@
-import { Scene, type WebGLRenderer } from 'three';
+import { Scene, type Texture, type WebGLRenderer } from 'three';
 import type { Timeline } from '../../../i18n';
 import { Anchor } from '../anchor/anchor';
 import type { Box } from '../anchor/box';
@@ -23,14 +23,15 @@ export class Overlay implements Layer {
   private readonly graph: AnchoredGraph;
   private readonly emblem: AnchoredEmblem;
 
-  /** timeline: the career, drawn by the graph */
+  /** timeline: the career, drawn by the graph; detail: the shared noise (see DetailNoise) */
   public constructor(
     private readonly viewport: Viewport,
     timeline: Timeline,
+    detail: Texture,
   ) {
     this.camera = new OverlayCamera(viewport.aspect);
     this.graph = new AnchoredGraph(new StackGraph(timeline), Anchor.find('[data-anchor="tower"]'), new GraphLabels());
-    this.emblem = new AnchoredEmblem(new Shuriken(), Anchor.find('[data-anchor="shuriken"]'));
+    this.emblem = new AnchoredEmblem(new Shuriken(detail), Anchor.find('[data-anchor="shuriken"]'));
     this.scene.add(this.graph.object, this.emblem.object);
   }
 

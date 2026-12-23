@@ -1,4 +1,4 @@
-import { Group, Mesh } from 'three';
+import { Group, Mesh, type Texture } from 'three';
 import type { Emblem } from '../emblem';
 import type { FrameState } from '../frame-state';
 import { ShurikenGeometry } from './shuriken-geometry';
@@ -19,13 +19,15 @@ export class Shuriken implements Emblem {
   private readonly tilt = new Group();
   private readonly spinner = new Group();
   private readonly geometry = new ShurikenGeometry();
-  private readonly material = new SteelMaterial();
+  private readonly material: SteelMaterial;
   /** starts a little off the upright cross, so it reads as a star in flight when motion is off */
   private angle = 0.32;
   /** turns per second above the resting speed; pointer movement adds to it, friction takes it away */
   private extra = 0;
 
-  public constructor() {
+  /** detail: the shared noise (see DetailNoise) */
+  public constructor(detail: Texture) {
+    this.material = new SteelMaterial(detail);
     this.tilt.scale.setScalar(Shuriken.SIZE);
     this.tilt.add(this.spinner);
     this.group.add(this.tilt);
@@ -38,7 +40,7 @@ export class Shuriken implements Emblem {
     this.angle += dt * (Shuriken.RESTING_SPEED + this.extra);
     this.spinner.rotation.z = -this.angle;
     // Nearly face-on: a flat star tilted far over loses its outline. It leans back and to
-    // the left, so its flats mirror the pale sky behind the viewer and not the dark ground.
+    // the left, so its flats mirror the night sky with the edge of the pale light in it, and not the ground.
     this.tilt.rotation.x = -0.36 + Math.sin(time * 0.4) * 0.06 + pointer.y * 0.14;
     this.tilt.rotation.y = -0.34 + Math.sin(time * 0.27) * 0.07 + pointer.x * 0.26;
   }
