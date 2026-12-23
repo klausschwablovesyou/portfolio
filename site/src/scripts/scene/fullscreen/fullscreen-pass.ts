@@ -20,6 +20,12 @@ export class FullscreenPass {
     renderer.render(this.scene, this.camera);
   }
 
+  /** Compiles a material ahead, for the target that is bound, without blocking where the browser can do that. */
+  public compile(renderer: WebGLRenderer, material: ShaderMaterial): Promise<unknown> {
+    this.quad.material = material;
+    return renderer.compileAsync(this.scene, this.camera);
+  }
+
   public dispose(): void {
     this.geometry.dispose();
   }

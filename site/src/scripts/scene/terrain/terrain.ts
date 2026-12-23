@@ -1,4 +1,5 @@
-import { Mesh, PerspectiveCamera, PlaneGeometry, Scene, type WebGLRenderer } from 'three';
+import { Mesh, PerspectiveCamera, PlaneGeometry, Scene } from 'three';
+import type { Bake } from '../baking/bake';
 import type { FrameState } from '../frame-state';
 import { mix } from '../math';
 import { HorizonGlowMaterial } from './horizon-glow-material';
@@ -31,25 +32,25 @@ export class Terrain {
   public readonly camera: PerspectiveCamera;
 
   private readonly uniforms = new LandUniforms();
-  private readonly bake = new LandBake(this.uniforms, Terrain.AMP);
+  private readonly landBake: LandBake;
   private readonly landGeometry: LandGridGeometry;
-  private readonly landMaterial = new LandMaterial(this.uniforms);
+  private readonly landMaterial: LandMaterial;
   private readonly skyGeometry = new PlaneGeometry(1000, 320);
   private readonly skyMaterial = new HorizonGlowMaterial();
   /** the distance between two rows of the grid */
   private readonly rowStep: number;
-  private renderer: WebGLRenderer | null = null;
-  /** the height of the mountains for the shape of the window */
-  private amp = Terrain.AMP;
-  /** the height of the mountains the last bake was made for; 0 = not baked yet */
-  private bakedAmp = 0;
+  /** the height of the mountains the bake is made for */
+  private bakedAmp = Terrain.AMP;
 
-  /** rows: the rows of the grid, from the camera to the horizon */
-  public constructor(rows: number, aspect: number) {
+  /** rows: the rows of the grid, from the camera to the horizon; eightBit: the GPU has no float buffers to bake into */
+  public constructor(rows: number, aspect: number, eightBit: boolean) {
     this.camera = new PerspectiveCamera(LAND.fov, aspect, 0.5, 400);
     this.camera.rotation.order = 'YXZ';
     this.rowStep = (LAND.far - LAND.near) / (rows - 1);
 
+    this.landBake = new LandBake(this.uniforms, Terrain.AMP, eightBit);
+    this.uniforms.tBake.value = this.landBake.texture;
+    this.landMaterial = new LandMaterial(this.uniforms, eightBit);
     this.landGeometry = new LandGridGeometry(LAND.cols, rows);
     const land = new Mesh(this.landGeometry, this.landMaterial);
     land.frustumCulled = false;
@@ -64,10 +65,9 @@ export class Terrain {
     this.resize(aspect);
   }
 
-  /** Bakes the land; called once ahead of time, and by itself when the land changes. */
-  public prepare(renderer: WebGLRenderer): void {
-    this.renderer = renderer;
-    this.bakeIfStale();
+  /** The land itself: has to be finished before the scene is drawn. */
+  public get bake(): Bake {
+    return this.landBake.bake;
   }
 
   /**
@@ -77,8 +77,6 @@ export class Terrain {
    */
   public update(frame: FrameState, travel: number, rise: number): void {
     const { time, pointer } = frame;
-    // the window has another shape, or the bake was not asked for ahead: do it now
-    this.bakeIfStale();
     const at = Math.min(0, Math.max(-LAND.travel, travel));
     this.uniforms.uTravel.value = at;
     this.uniforms.uShift.value = at - Math.floor(at / this.rowStep) * this.rowStep;
@@ -101,7 +99,10 @@ export class Terrain {
     // wide enough for the far rows to pass both screen edges, with room for the pointer yaw
     this.uniforms.uSpread.value = Math.min((LAND.halfWidth - 3) / LAND.far, Math.tan(halfFov) * aspect * 1.35 + 0.12);
     // a portrait screen sees a narrow strip of land: lower mountains keep the valley open
-    this.amp = Terrain.AMP * Math.min(1, Math.max(0.6, 0.42 + aspect * 0.4));
+    const amp = Terrain.AMP * Math.min(1, Math.max(0.6, 0.42 + aspect * 0.4));
+    if (Math.abs(this.bakedAmp - amp) <= Terrain.AMP_TOLERANCE) return;
+    this.landBake.amp = amp;
+    this.bakedAmp = amp;
   }
 
   public dispose(): void {
@@ -109,17 +110,6 @@ export class Terrain {
     this.skyGeometry.dispose();
     this.landMaterial.dispose();
     this.skyMaterial.dispose();
-    this.bake.dispose();
-  }
-
-  private bakeIfStale(): void {
-    if (!this.renderer || Math.abs(this.bakedAmp - this.amp) <= Terrain.AMP_TOLERANCE) return;
-    const first = !this.bake.texture;
-    this.bake.render(this.renderer, this.amp);
-    if (first) {
-      if (this.bake.isEightBit) this.landMaterial.readFrom8Bits();
-      this.uniforms.tBake.value = this.bake.texture;
-    }
-    this.bakedAmp = this.amp;
+    this.landBake.dispose();
   }
 }

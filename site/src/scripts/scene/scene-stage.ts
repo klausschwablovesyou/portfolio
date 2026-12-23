@@ -1,5 +1,8 @@
 import { WebGLRenderer } from 'three';
 import { Backdrop } from './backdrop';
+import type { Bake } from './baking/bake';
+import { BakeRunner } from './baking/bake-runner';
+import { DetailNoise } from './detail/detail-noise';
 import type { FrameState } from './frame-state';
 import { floatTargetsAvailable } from './gpu-support';
 import { INK } from './ink';
@@ -26,6 +29,9 @@ import { Viewport } from './viewport';
  * Rendering runs only while a dark (transparent) section is on screen and the tab is visible;
  * with prefers-reduced-motion the scene holds still and redraws only on scroll and resize.
  *
+ * What is costly and never changes is baked into textures: the parts the first picture needs
+ * before the canvas is shown, the land a little later, always a strip per animation frame.
+ *
  * Nothing is read from the DOM per frame: the rectangles of the anchors and the sizes of the
  * labels are measured when the layout can have changed, and positions follow from scrollY.
  */
@@ -47,11 +53,19 @@ export class SceneStage {
   private readonly overlay: Overlay;
   private readonly pointer: SmoothedPointer;
   private readonly gate: RenderGate;
+  private readonly detail = new DetailNoise();
+  /** what has to be baked before the canvas is shown */
+  private readonly openingBake: Bake;
+  private readonly openingRunner: BakeRunner;
+  /** null when the page has no landscape */
+  private readonly landRunner: BakeRunner | null;
 
   private rafId = 0;
   private last = performance.now();
   private first = true;
   private started = false;
+  /** the opening is over: the land may be baked */
+  private landDue = false;
   private readonly frameState: FrameState = {
     time: 0,
     dt: 0,
@@ -76,6 +90,10 @@ export class SceneStage {
     this.overlay = new Overlay(this.viewport, JSON.parse(canvas.dataset.graph ?? ''));
     this.pointer = new SmoothedPointer(this.viewport);
     this.gate = new RenderGate(this.wake);
+    this.openingBake = this.detail.bake;
+    this.openingRunner = new BakeRunner(renderer, this.openingBake);
+    const { landBake } = this.backdrop;
+    this.landRunner = landBake && new BakeRunner(renderer, landBake);
   }
 
   /** Starts the scene on a canvas. Does nothing, with a warning, where no WebGL renderer can be made. */
@@ -113,19 +131,27 @@ export class SceneStage {
       this.painter.withTarget(() => {
         jobs = [...this.backdrop.compile(), this.overlay.compile(this.renderer)];
       });
+      jobs.push(this.openingBake.compile(this.renderer));
     } catch {
       jobs = [];
     }
     const wait = new Promise((resolve) => setTimeout(resolve, SceneStage.COMPILE_WAIT_MS));
-    Promise.race([Promise.all(jobs), wait]).then(this.run, this.run);
+    const open = () => this.openingRunner.run(this.run);
+    Promise.race([Promise.all(jobs), wait]).then(open, open);
   }
 
+  /** The first picture can be drawn: shows the canvas, now or again after a lost context. */
   private readonly run = (): void => {
-    if (this.started) return;
     this.started = true;
     this.last = performance.now();
     this.frame(this.last);
-    setTimeout(() => this.backdrop.bakeLand(), SceneStage.BAKE_LAND_AFTER_MS);
+    setTimeout(this.bakeLand, SceneStage.BAKE_LAND_AFTER_MS);
+  };
+
+  private readonly bakeLand = (): void => {
+    this.landDue = true;
+    const { landRunner } = this;
+    this.backdrop.landBake?.compile(this.renderer).then(() => landRunner?.run());
   };
 
   private listen(): void {
@@ -148,12 +174,18 @@ export class SceneStage {
       e.preventDefault();
       if (this.rafId) cancelAnimationFrame(this.rafId);
       this.rafId = 0;
+      this.started = false;
+      this.openingRunner.stop();
+      this.landRunner?.stop();
       this.root.classList.remove('has-3d');
     });
+    // a new context starts empty: everything that was baked has to be made again
     canvas.addEventListener('webglcontextrestored', () => {
       this.first = true;
       this.overlay.forgetLabels();
-      this.wake();
+      this.openingBake.restart();
+      this.backdrop.landBake?.restart();
+      this.openingRunner.run(this.run);
     });
   }
 
@@ -179,6 +211,8 @@ export class SceneStage {
     this.measure();
     this.applyQuality();
     this.overlay.forgetLabels();
+    // another shape of the window can mean another land
+    if (this.landDue) this.landRunner?.run();
     this.wake();
   }
 

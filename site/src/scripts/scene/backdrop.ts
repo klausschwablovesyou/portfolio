@@ -1,7 +1,9 @@
 import type { WebGLRenderer } from 'three';
 import { Anchor } from './anchor/anchor';
+import type { Bake } from './baking/bake';
 import { Cosmos } from './cosmos/cosmos';
 import type { FrameState } from './frame-state';
+import { floatBuffersSupported } from './gpu-support';
 import { smooth } from './math';
 import type { PageLayout } from './page-layout';
 import type { Layer } from './painting/layer';
@@ -22,8 +24,6 @@ export class Backdrop implements Layer {
   private readonly cosmos: Cosmos;
   private readonly landSection = Anchor.find('#contact');
   private readonly terrain: Terrain | null;
-  /** the land is baked into a texture once: ahead of time when the page is idle, or the moment it is needed */
-  private landBaked = false;
   /** the contact section, and with it the landscape, is on screen */
   private landOn = false;
 
@@ -35,8 +35,9 @@ export class Backdrop implements Layer {
     direct: boolean,
   ) {
     const { small, large } = Backdrop.LAND_ROWS;
+    const eightBit = !floatBuffersSupported(renderer);
     this.cosmos = new Cosmos(viewport.small, direct);
-    this.terrain = this.landSection ? new Terrain(viewport.small ? small : large, viewport.aspect) : null;
+    this.terrain = this.landSection ? new Terrain(viewport.small ? small : large, viewport.aspect, eightBit) : null;
   }
 
   /** Reads the DOM geometry: when the layout can have changed, never per frame. */
@@ -64,7 +65,8 @@ export class Backdrop implements Layer {
     const top = landSection.box.top - frame.scrollY;
     if (top < height && top + landSection.box.height > 0) {
       this.landOn = true;
-      this.bakeLand();
+      // normally done long ago, a strip at a time; whoever jumps to the end of the page gets it at once
+      terrain.bake.finish(this.renderer);
       // counted back from the end of the page, so every page length sees the same land
       const travel = (frame.scrollEase - maxScroll) * Backdrop.SCROLL_TO_WORLD;
       terrain.update(frame, travel, this.riseAmount(frame.scrollEase));
@@ -78,11 +80,9 @@ export class Backdrop implements Layer {
     renderer.render(this.terrain.scene, this.terrain.camera);
   }
 
-  /** Bakes the land, unless that is done already. */
-  public bakeLand(): void {
-    if (this.landBaked || !this.terrain) return;
-    this.landBaked = true;
-    this.terrain.prepare(this.renderer);
+  /** What the landscape needs baked, or null when the page has none. */
+  public get landBake(): Bake | null {
+    return this.terrain?.bake ?? null;
   }
 
   /** Compiles the shaders ahead, without blocking where the browser can do that. */

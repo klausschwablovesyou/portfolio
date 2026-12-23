@@ -6,8 +6,10 @@ import { landVertex } from './shaders/land.vertex.glsl';
 
 /** The mountains: displaced and lit per pixel from the baked land. */
 export class LandMaterial extends ShaderMaterial {
-  public constructor(land: LandUniforms) {
+  /** eightBit: the bake is in a buffer of 8 bits, its normal is stored shifted */
+  public constructor(land: LandUniforms, eightBit: boolean) {
     super({
+      defines: eightBit ? { BAKE_8BIT: '' } : {},
       vertexShader: landVertex,
       fragmentShader: landFragment,
       uniforms: {
@@ -25,11 +27,5 @@ export class LandMaterial extends ShaderMaterial {
       },
       side: DoubleSide,
     });
-  }
-
-  /** The bake is in a buffer of 8 bits: its normal is stored shifted. */
-  public readFrom8Bits(): void {
-    this.defines = { BAKE_8BIT: '' };
-    this.needsUpdate = true;
   }
 }
