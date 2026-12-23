@@ -1,4 +1,4 @@
-import type { WebGLRenderer } from 'three';
+import type { Texture, WebGLRenderer } from 'three';
 import { Anchor } from './anchor/anchor';
 import type { Bake } from './baking/bake';
 import { Cosmos } from './cosmos/cosmos';
@@ -27,16 +27,20 @@ export class Backdrop implements Layer {
   /** the contact section, and with it the landscape, is on screen */
   private landOn = false;
 
-  /** direct: the picture goes straight to the canvas instead of through the film look */
+  /**
+   * detail: the shared noise (see DetailNoise);
+   * direct: the picture goes straight to the canvas instead of through the film look.
+   */
   public constructor(
     private readonly renderer: WebGLRenderer,
     private readonly viewport: Viewport,
     private readonly page: PageLayout,
+    detail: Texture,
     direct: boolean,
   ) {
     const { small, large } = Backdrop.LAND_ROWS;
     const eightBit = !floatBuffersSupported(renderer);
-    this.cosmos = new Cosmos(viewport.small, direct, eightBit);
+    this.cosmos = new Cosmos({ small: viewport.small, direct, eightBit, detail });
     this.terrain = this.landSection ? new Terrain(viewport.small ? small : large, viewport.aspect, eightBit) : null;
   }
 

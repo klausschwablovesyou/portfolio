@@ -3,10 +3,10 @@ import type { PlanetLight } from './planet-light';
 import { ringFragment } from './shaders/ring.fragment.glsl';
 import { ringVertex } from './shaders/ring.vertex.glsl';
 
-/** The dust of the rings: bright where it is dense and lit, with the planet's shadow across the far arc. */
+/** The ice of the rings: bright where it is lit, solid where it is dense, with the planet's shadow across the far arc. */
 export class RingMaterial extends ShaderMaterial {
-  /** rings: the dust profile and the extent of the rings (see PlanetRings) */
-  public constructor(light: PlanetLight, rings: Record<string, IUniform>) {
+  /** rings: the profile and the extent of the rings (see PlanetRings); place: where the planet is drawn (see shaders/place.glsl.ts) */
+  public constructor(light: PlanetLight, rings: Record<string, IUniform>, place: Record<string, IUniform>) {
     super({
       vertexShader: ringVertex,
       fragmentShader: ringFragment,
@@ -16,8 +16,9 @@ export class RingMaterial extends ShaderMaterial {
       uniforms: {
         ...light.uniforms,
         ...rings,
-        uSand: { value: new Color('#E2CFA8') },
-        uCool: { value: new Color('#A9C4CC') },
+        ...place,
+        uCream: { value: new Color('#F6EDDC') },
+        uAsh: { value: new Color('#7E8A90') },
       },
     });
   }

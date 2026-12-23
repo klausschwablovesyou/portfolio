@@ -87,7 +87,7 @@ export class SceneStage {
   ) {
     this.viewport = new Viewport(canvas);
     this.page = new PageLayout(this.viewport);
-    this.backdrop = new Backdrop(renderer, this.viewport, this.page, !painter.film);
+    this.backdrop = new Backdrop(renderer, this.viewport, this.page, this.detail.texture, !painter.film);
     this.overlay = new Overlay(this.viewport, JSON.parse(canvas.dataset.graph ?? ''));
     this.pointer = new SmoothedPointer(this.viewport);
     this.gate = new RenderGate(this.wake);

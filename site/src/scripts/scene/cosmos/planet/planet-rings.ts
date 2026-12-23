@@ -1,4 +1,4 @@
-import { Mesh, RingGeometry } from 'three';
+import { Mesh, RingGeometry, type IUniform } from 'three';
 import type { PlanetLight } from './planet-light';
 import { RingMaterial } from './ring-material';
 import { RingProfileTexture } from './ring-profile-texture';
@@ -16,10 +16,11 @@ export class PlanetRings {
   private readonly disc = new RingGeometry(PlanetRings.EXTENT[0], PlanetRings.EXTENT[1], 160, 1);
   private readonly material: RingMaterial;
 
-  public constructor(light: PlanetLight) {
+  /** place: where the planet is drawn (see shaders/place.glsl.ts) */
+  public constructor(light: PlanetLight, place: Record<string, IUniform>) {
     this.uniforms = { tRing: { value: this.profile }, uRing: { value: PlanetRings.EXTENT } };
     this.disc.rotateX(-Math.PI / 2);
-    this.material = new RingMaterial(light, this.uniforms);
+    this.material = new RingMaterial(light, this.uniforms, place);
     this.mesh = new Mesh(this.disc, this.material);
     this.mesh.renderOrder = 1;
   }

@@ -1,14 +1,20 @@
-import { DataTexture, LinearFilter, RedFormat, UnsignedByteType } from 'three';
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGFormat, UnsignedByteType } from 'three';
 import { SeededRandom } from '../../seeded-random';
 
-/** The rings from the inner edge (0) to the outer one (1): how much dust there is. */
+/**
+ * The rings from the inner edge (0) to the outer one (1): r = how much ice there is, g = how
+ * clean it is, from ash to cream.
+ */
 export class RingProfileTexture extends DataTexture {
   private static readonly WIDTH = 512;
   private static readonly SEED = 19990121;
 
   public constructor() {
-    super(RingProfileTexture.profile(), RingProfileTexture.WIDTH, 1, RedFormat, UnsignedByteType);
-    this.minFilter = this.magFilter = LinearFilter;
+    super(RingProfileTexture.profile(), RingProfileTexture.WIDTH, 1, RGFormat, UnsignedByteType);
+    this.magFilter = LinearFilter;
+    // ringlets thinner than a pixel would flicker as the planet moves
+    this.minFilter = LinearMipmapLinearFilter;
+    this.generateMipmaps = true;
     this.needsUpdate = true;
   }
 
@@ -27,7 +33,7 @@ export class RingProfileTexture extends DataTexture {
       const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
       return k * k * (3 - 2 * k);
     };
-    const data = new Uint8Array(N);
+    const data = new Uint8Array(N * 2);
     for (let i = 0; i < N; i++) {
       const k = i / (N - 1);
       // broad bands, finer ringlets on them
@@ -42,7 +48,10 @@ export class RingProfileTexture extends DataTexture {
       d *= 0.75 + 0.25 * (1 - step(0.66, 1, k));
       // soft edges
       d *= step(0, 0.035, k) * (1 - step(0.955, 1, k));
-      data[i] = Math.round(Math.min(1, d) * 255);
+      data[i * 2] = Math.round(Math.min(1, d) * 255);
+      // cream in the dense middle, a little darker inside, grey further out
+      const clean = (0.45 + 0.55 * step(0.1, 0.34, k)) * (1 - 0.6 * step(0.62, 0.95, k)) - 0.22 * curve(k * 23 + 200);
+      data[i * 2 + 1] = Math.round(Math.min(1, Math.max(0, clean)) * 255);
     }
     return data;
   }

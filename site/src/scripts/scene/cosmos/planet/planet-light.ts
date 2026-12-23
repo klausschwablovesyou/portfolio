@@ -6,10 +6,11 @@ import { SCENE_LIGHT } from '../../scene-light';
  * planet hides the near arc of its rings in its own shadow, and reads as a ball in front of a
  * hoop. So its light comes from the same side (the right) but from the front: the rings pass
  * in front of the globe in full light, their shadow lies on the globe, and the globe's shadow
- * falls on the far arc behind it. View space: x right, y up, z towards the viewer.
+ * falls on the far arc behind it. It comes from far enough to the side that a good part of the
+ * globe stays dark and the terminator shows. View space: x right, y up, z towards the viewer.
  */
 export class PlanetLight {
-  private static readonly DIRECTION = new Vector3(0.38, 0.32, 0.87).normalize();
+  private static readonly DIRECTION = new Vector3(0.75, 0.32, 0.58).normalize();
 
   /** uLight: towards the light, in view space; uLightFrame: the same, in the frame the rings lie in */
   public readonly uniforms = {

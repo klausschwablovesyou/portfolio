@@ -1,5 +1,6 @@
-import { Group, PerspectiveCamera, Scene, type Object3D } from 'three';
+import { Group, PerspectiveCamera, Scene, type Object3D, type Texture } from 'three';
 import type { Bake } from '../baking/bake';
+import { BakeSequence } from '../baking/bake-sequence';
 import type { FrameState } from '../frame-state';
 import { wrap } from '../math';
 import { CosmosUniforms } from './cosmos-uniforms';
@@ -49,6 +50,17 @@ const SATELLITE = { depth: 64, size: 0.16, at: [-0.17, -0.5], margin: { y: -0.5,
  */
 const UPRIGHT = { below: 1.06, to: 0.2, x: 0.9, aspect: 0.9, satellite: [-0.66, -0.3], phone: [-0.66, -0.5], fade: 0.7 };
 
+type CosmosOptions = {
+  /** a phone-sized window */
+  small: boolean;
+  /** the picture goes straight to the canvas instead of through the film look */
+  direct: boolean;
+  /** the GPU has no float buffers to bake into */
+  eightBit: boolean;
+  /** the shared noise (see DetailNoise) */
+  detail: Texture;
+};
+
 /**
  * The background: deep space behind the dark sections. From far to near:
  *
@@ -70,11 +82,13 @@ const UPRIGHT = { below: 1.06, to: 0.2, x: 0.9, aspect: 0.9, satellite: [-0.66, 
 export class Cosmos {
   public readonly scene = new Scene();
   public readonly camera = new PerspectiveCamera(COSMOS_VIEW.fov, 1, 1, 600);
+  /** what has to be baked before the scene is drawn */
+  public readonly bake: Bake;
 
   private readonly uniforms = new CosmosUniforms();
   private readonly sky: Sky;
   private readonly stars = new Stars(this.uniforms);
-  private readonly planet = new Planet();
+  private readonly planet: Planet;
   private readonly satellite = new Satellite(this.uniforms);
   private readonly meteor = new Meteor(this.uniforms);
 
@@ -90,20 +104,16 @@ export class Cosmos {
   /** where the planet is while the page is at the top */
   private planetFrom = PLANET.from;
 
-  /**
-   * small: a phone-sized window;
-   * direct: the picture goes straight to the canvas instead of through the film look;
-   * eightBit: the GPU has no float buffers to bake into.
-   */
-  public constructor(
-    private readonly small: boolean,
-    direct: boolean,
-    eightBit: boolean,
-  ) {
+  private readonly small: boolean;
+
+  public constructor({ small, direct, eightBit, detail }: CosmosOptions) {
+    this.small = small;
     this.camera.rotation.order = 'YXZ';
     // see shaders/emit.glsl.ts: light added straight to an sRGB canvas is bent back to about the same look
     this.uniforms.uGain.value.set(direct ? 0.68 : 1, direct ? 1.2 : 1);
     this.sky = new Sky(this.uniforms, direct, eightBit);
+    this.planet = new Planet({ small, detail, gain: this.uniforms.uGain });
+    this.bake = new BakeSequence([this.sky.bake, this.planet.bake]);
 
     // far to near; the planet is drawn after the stars, so its dark disc covers them
     const parts: Object3D[] = [this.stars.points, this.planet.group, this.satellite.group, this.meteor.mesh];
@@ -147,11 +157,6 @@ export class Cosmos {
     this.meteor.update(time, this.aspect, this.viewHeight);
   }
 
-  /** What has to be baked before the scene is drawn. */
-  public get bake(): Bake {
-    return this.sky.bake;
-  }
-
   /** viewHeight: in CSS pixels; layout: what the page says about itself */
   public resize(aspect: number, viewHeight: number, pixelRatio: number, layout: Layout): void {
     const { margin, band, spot, maxScroll } = layout;
@@ -193,8 +198,14 @@ export class Cosmos {
     const x = upright ? UPRIGHT.x : 1 - radius / aspect - PLANET.inset;
     const from = upright ? -UPRIGHT.below : this.planetFrom;
     const y = from + ((upright ? UPRIGHT.to : PLANET.to) - from) * progress;
-    planet.group.position.set(x * halfH * aspect - tx, y * halfH - drift, -PLANET.depth);
+    // drawn on the axis of the camera, where a sphere is round, and moved to its place from there
+    planet.group.position.set(0, 0, -PLANET.depth);
     planet.group.scale.setScalar(radius * halfH);
+    const { shift } = planet;
+    shift.set(x - tx / (halfH * aspect), y - drift / halfH);
+    // three cannot know where it ends up, so whether it is in the view is decided here
+    const reach = radius * Planet.REACH;
+    planet.group.visible = Math.abs(shift.x) < 1 + reach / aspect && Math.abs(shift.y) < 1 + reach;
     planet.update(time);
   }
 

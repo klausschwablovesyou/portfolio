@@ -2,39 +2,41 @@ export const ringFragment = /* glsl */ `
   uniform vec3 uLight;
   uniform vec3 uLightFrame;
   uniform vec3 uSun;
-  uniform vec3 uSand;
-  uniform vec3 uCool;
+  uniform vec3 uCream;
+  uniform vec3 uAsh;
   uniform sampler2D tRing;
   uniform vec2 uRing;
   varying vec3 vFrame;
   varying vec3 vV;
   varying vec3 vUp;
   void main() {
-    float r = length(vFrame.xz);
-    float k = (r - uRing.x) / (uRing.y - uRing.x);
-    float density = texture2D(tRing, vec2(k, 0.5)).r;
-    if (density < 0.004) discard;
+    float k = (length(vFrame.xz) - uRing.x) / (uRing.y - uRing.x);
+    vec2 profile = texture2D(tRing, vec2(k, 0.5)).rg; // how much ice there is, and how clean it is
+    if (profile.r < 0.004) discard;
+
+    vec3 v = normalize(vV);
+    vec3 up = normalize(vUp);
+    // the flatter one looks through the disc, the more ice is in the way: brightness is left to
+    // the ice, and this alone says how much of what lies behind shows through
+    float depth = 1.5 * profile.r * profile.r + 0.05 * profile.r;
+    float alpha = 1.0 - exp(-depth / max(abs(dot(up, v)), 0.15));
 
     // the planet's shadow: how close does the ray towards the sun pass the centre of the globe?
     float along = dot(vFrame, uLightFrame);
     float miss = sqrt(max(dot(vFrame, vFrame) - along * along, 0.0));
-    float shadow = along < 0.0 ? mix(0.1, 1.0, smoothstep(0.88, 1.08, miss)) : 1.0;
+    float lit = along < 0.0 ? smoothstep(0.93, 1.07, miss) : 1.0;
+    // light that has grazed the planet's air is red
+    vec3 grazed = mix(vec3(1.0, 0.62, 0.38), vec3(1.0), lit);
 
-    vec3 v = normalize(vV);
-    vec3 up = normalize(vUp);
     float sunHeight = dot(up, uLight); // how steeply the light meets the ring plane, signed
-    vec3 tint = mix(uSand, uCool, smoothstep(0.55, 1.0, k) * 0.5);
-    vec3 col;
-    if (sunHeight * dot(up, v) > 0.0) {
-      // the lit face is the one we see: the dust shines where it is dense
-      col = tint * uSun * density * (0.3 + 0.9 * abs(sunHeight));
-    } else {
-      // the unlit face: only what comes through the thin parts
-      col = tint * uSun * density * exp(-density * 1.5) * 0.9;
-    }
-    col *= shadow;
+    vec3 ice = mix(uAsh, uCream, profile.g);
+    // the lit face shines; the unlit one only lets light through where the ice is thin
+    float shine = sunHeight * dot(up, v) > 0.0 ? 0.42 + 0.95 * abs(sunHeight) : 0.5 * exp(-depth * 1.5);
+    // dense ice also scatters more of it back, so the ringlets stand out from each other
+    shine *= 0.4 + 0.85 * profile.r;
+    vec3 col = ice * uSun * shine * mix(vec3(0.045, 0.055, 0.065), grazed, lit);
 
-    gl_FragColor = vec4(col, density * 0.82);
+    gl_FragColor = vec4(col, alpha);
     #include <colorspace_fragment>
   }
 `;

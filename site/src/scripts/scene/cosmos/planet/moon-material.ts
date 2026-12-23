@@ -1,16 +1,17 @@
-import { Color, ShaderMaterial } from 'three';
+import { Color, ShaderMaterial, type IUniform, type Texture } from 'three';
 import type { PlanetLight } from './planet-light';
 import { globeVertex } from './shaders/globe.vertex.glsl';
 import { moonFragment } from './shaders/moon.fragment.glsl';
 
-/** Plain rock in the planet's light. */
+/** Rock with dark plains, in the planet's light. */
 export class MoonMaterial extends ShaderMaterial {
-  public constructor(light: PlanetLight) {
+  /** detail: the shared noise (see DetailNoise); place: where the planet is drawn (see shaders/place.glsl.ts) */
+  public constructor(light: PlanetLight, detail: Texture, place: Record<string, IUniform>) {
     super({
       vertexShader: globeVertex,
       fragmentShader: moonFragment,
       transparent: true,
-      uniforms: { ...light.uniforms, uSpin: { value: 0 }, uRock: { value: new Color('#8FA3A8') } },
+      uniforms: { ...light.uniforms, ...place, tDetail: { value: detail }, uRock: { value: new Color('#A8B0AE') } },
     });
   }
 }
